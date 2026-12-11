@@ -365,7 +365,7 @@ addEventListener('keyup',e=>{keys[e.code]=0;if(e.code=='KeyE'&&cry&&cryT){const 
 addEventListener('mousedown',e=>{if(e.button==1){e.preventDefault();if(playing&&!pd&&!P.out&&!tpOn&&!dash)pwUse();return}if(!playing||pd)return;if(P.out){if(e.button==0)gmSpecNext(1);return}if(e.button==0){fire=true;if(!WP[cur].auto&&!WP[cur].bow)shoot()}if(e.button==2)keys.RMB=opt.at?(keys.RMB?0:1):1});
 addEventListener('mouseup',e=>{if(e.button==1){tpEnd();stkUp();return}if(e.button==0)fire=false;if(e.button==2&&!opt.at)keys.RMB=0});addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('mousemove',e=>{if(!playing||pd)return;if(PW.wh){pwMove(e.movementX,e.movementY);return}const s=.0022*cam.fov/75;if(ctlH&&(keys.ShiftLeft||keys.ShiftRight)){ctlRx+=e.movementX;ctlRy+=e.movementY;return}if(tpOn&&(keys.ShiftLeft||keys.ShiftRight)){if(!tp.adj||tp.raw==null)tp.raw=tp.yaw;tp.raw-=e.movementX*s*2;tp.yaw=tpLock(tp.raw);tp.adj=true;return}P.yaw-=e.movementX*s;P.pitch=cl(P.pitch-e.movementY*s,-1.5,1.5);stkMouse(e.movementX,e.movementY)});
-$('ov').onclick=ev=>{if(ev&&!gfxSel)return;ac=ac||new(window.AudioContext||window.webkitAudioContext)();playing=true;$('ov').style.display='none';try{rd.domElement.requestPointerLock()}catch(x){}};
+$('ov').onclick=ev=>{if(ev&&!gfxSel)return;ac=ac||new(window.AudioContext||window.webkitAudioContext)();playing=true;$('ov').style.display='none';try{if(!PADAND)rd.domElement.requestPointerLock()}catch(x){}};
 document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement){playing=false;fire=false;if(!paused)$('ov').style.display='flex'}});
 addEventListener('resize',()=>{rd.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()});
 let ctx=null,spawned=[],qd=0,qo=false,bd=0;
@@ -4374,7 +4374,7 @@ function mmItem(t,f,cur){const b=mkEl('button','mi'+(cur?' cur':''),t);b.onclick
 function mmRender(){MMD.innerHTML='';const mo=mkEl('div','mo');
  if(JM.step=='main'){mo.append(mmItem('Start Game',()=>{JM.step='gfx';mmRender()}),mmItem('Options',()=>opOpen('mm')))}
  else{mo.append(mkEl('div','mh','Select graphics'),mmItem('Basic Graphics',()=>mmGfx(false),!HQ),mmItem('High Quality',()=>mmGfx(true),HQ));const b=mkEl('button','mb2','← Back');b.onclick=()=>{JM.step='main';mmRender()};mo.append(b)}
- MMD.append(mo,mkEl('div','ver','Version 0.1'+(BUILD_ANDROID?' · Android':'')))}
+ MMD.append(mo,mkEl('div','ver','Version 0.1'+(BUILD_ANDROID?' · Android':'')+(BUILD_NUM?' · build '+BUILD_NUM:'')))}
 function mmShow(){GM.started=false;gfxSel=true;JM.step='main';paused=true;playing=false;fire=false;try{document.exitPointerLock()}catch(x){}for(const k in keys)keys[k]=0;$('pm').style.display='none';$('ov').style.display='none';sm.style.display='none';try{hideLS()}catch(x){}OPD.style.display='none';mmRender();MMD.style.display='block'}
 function mmGfx(on){gfxSel=true;gfxPick(on);GM.booted=true;MMD.style.display='none';openLS()}
 // ---- options ----
@@ -6687,7 +6687,7 @@ LVX[13]=[0,34,84,82];
 // ===== Gameplay options: crouch toggle / aim toggle =====
 addEventListener('keyup',e=>{if(e.code=='KeyC'&&!opt.ct&&P.crouch)P.crouch=0});
 addEventListener('blur',()=>{if(!opt.ct)P.crouch=0});
-let _gpc=-1;const gpF=iFrame;iFrame=function(rdt){gpF.apply(this,arguments);if(opt.at&&keys.RMB){const w=WP[cur];if(P.spr>.5||(w&&w.gren)||cur!==_gpc)keys.RMB=0}_gpc=cur};
+let _gpc=-1;const gpF=iFrame;iFrame=function(rdt){gpF.apply(this,arguments);if(opt.at&&keys.RMB){const w=WP[cur];if((w&&w.gren)||cur!==_gpc)keys.RMB=0}_gpc=cur};
 
 // ===== Batch 12 part 1: Zeppelin (curved hull, 250 m, open sky outside that kills) =====
 const ZP={on:false,decks:[],holes:[],props:[],walls:[]};
@@ -7528,7 +7528,7 @@ for(const ev of['pointerdown','keydown','touchstart'])addEventListener(ev,()=>{f
   sl.oninput=()=>{opt.mv=sl.value/100;pc.textContent=sl.value+'%';auTick()};r.append(ch,lab,sl,pc);c.insertBefore(h,bk);c.insertBefore(r,bk)}}
 
 // ===== Controller (gamepad) layer + handheld performance =====
-var BUILD_ANDROID=true;   // pgj flips this to true for the Android build
+var BUILD_ANDROID=true;var BUILD_NUM=53;   // pgj flips this to true for the Android build
 var PADF=0,PADR=0,PADT=0,PADS=0;   // analog move inputs read by the main loop / vehicle code
 const PADAND=BUILD_ANDROID||/Android/i.test(navigator.userAgent);
 if(opt.pls===undefined)opt.pls=1;if(opt.pas===undefined)opt.pas=true;if(opt.prm===undefined)opt.prm=true;
@@ -7551,7 +7551,7 @@ function padRumble(ms,s,w){try{if(opt.prm===false||!PD.gp)return;const a=PD.gp.v
 // ---- remember the previous weapon for the quick swap ----
 {const o=sel;sel=function(i){if(i!=cur)PD.prev=cur;return o.apply(this,arguments)}}
 // ---- DOM: cursor, wheel, hold bar, hints ----
-{const st=document.createElement('style');st.textContent=`#padCur{position:fixed;left:0;top:0;width:26px;height:26px;z-index:2147483000;pointer-events:none;display:none;margin:-4px 0 0 -4px;filter:drop-shadow(0 2px 3px #000)}
+{const st=document.createElement('style');st.textContent=`#padCur{position:fixed;left:0;top:0;width:30px;height:30px;z-index:2147483000;pointer-events:none;display:none;margin:-15px 0 0 -15px;filter:drop-shadow(0 1px 3px #000)}
 .padhov{outline:2px solid #5be3b0!important;outline-offset:2px;box-shadow:0 0 16px #5be3b088!important}
 #padWheel{position:fixed;left:50%;top:50%;width:480px;height:380px;margin:-190px 0 0 -240px;z-index:900;display:none;pointer-events:none;font:700 13px ui-monospace,Menlo,monospace;color:#e8f6f8}
 #padWheel .ws{position:absolute;width:96px;margin:-20px 0 0 -48px;padding:8px 4px;text-align:center;border-radius:10px;background:#0a1c22cc;border:1px solid #2b6c7a;letter-spacing:.04em}
@@ -7565,7 +7565,7 @@ function padRumble(ms,s,w){try{if(opt.prm===false||!PD.gp)return;const a=PD.gp.v
 #padTest b{color:#5be3b0}#padTest .bt{display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border-radius:6px;background:#10303a;border:1px solid #2b6c7a}#padTest .bt.on{background:#5be3b0;color:#04141a}
 #padTest button{padding:8px 18px;font:700 14px inherit;background:linear-gradient(135deg,#3fc7d6,#5be36e);border:0;border-radius:8px;color:#04141a;margin-bottom:10px}
 #padLeg{margin-top:10px;max-width:560px;font:12px/1.55 ui-monospace,Menlo,monospace;color:#b9d6dc;text-align:left}#padLeg b{color:#5be3b0}`;document.head.appendChild(st)}
-const PC=document.createElement('div');PC.id='padCur';PC.innerHTML='<svg width="26" height="26" viewBox="0 0 26 26"><path d="M4 2 L4 20 L9 15.5 L12.5 23 L16 21.5 L12.5 14 L19 14 Z" fill="#fff" stroke="#062a33" stroke-width="1.6" stroke-linejoin="round"/></svg>';document.body.appendChild(PC);
+const PC=document.createElement('div');PC.id='padCur';PC.innerHTML='<svg width="30" height="30" viewBox="0 0 30 30"><defs><linearGradient id="pcg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fc7d6"/><stop offset="1" stop-color="#5be36e"/></linearGradient></defs><circle cx="15" cy="15" r="11" fill="rgba(6,24,30,.35)" stroke="#04141a" stroke-width="5.5"/><circle cx="15" cy="15" r="11" fill="none" stroke="url(#pcg)" stroke-width="3"/><circle cx="15" cy="15" r="3.6" fill="#04141a"/><circle cx="15" cy="15" r="2.4" fill="#5be36e"/></svg>';document.body.appendChild(PC);
 const PWH=document.createElement('div');PWH.id='padWheel';document.body.appendChild(PWH);
 const PHD=document.createElement('div');PHD.id='padHold';document.body.appendChild(PHD);
 const PTP=document.createElement('div');PTP.id='padTap';PTP.textContent='Tap the screen once to turn on sound';document.body.appendChild(PTP);
@@ -7589,8 +7589,29 @@ function padEdge(n,v){const w=PD.p[n];PD.p[n]=v;if(v&&!w){return PD.bl[n]?0:1}if
 function padClearKeys(){for(const c of['KeyW','KeyS','KeyA','KeyD'])if(PD.kd[c]){keys[c]=0;PD.kd[c]=0}PADF=PADR=PADT=PADS=0}
 function padReleaseAll(){padClearKeys();if(PD.spr){PD.spr=false;pKu('ShiftLeft')}for(const n in PD.p){if(PD.p[n]){padBtn(n,false)}}PD.p={};PWH.style.display='none';PD.y.wh=false;PHD.style.display='none';PD.hold=null}
 function padFind(x,y){PC.style.display='none';const e=document.elementFromPoint(x,y);PC.style.display='block';return e}
-function padHov(e){let n=e;while(n&&n!==document.body&&n!==document.documentElement){if(n.onclick||/^(BUTTON|A|INPUT|LABEL|SELECT|SUMMARY)$/.test(n.tagName)||(n.className&&String(n.className).indexOf&&0))return n;try{if(getComputedStyle(n).cursor=='pointer')return n}catch(x){}n=n.parentElement}return null}
+function padClk(n){if(!n||n===document.body||n===document.documentElement||n.nodeType!=1)return false;if(n.onclick||/^(BUTTON|A|INPUT|LABEL|SELECT|SUMMARY)$/.test(n.tagName))return true;try{return getComputedStyle(n).cursor=='pointer'}catch(x){return false}}
+function padHov(e){let n=e;while(n&&n!==document.body&&!padClk(n))n=n.parentElement;if(!n||n===document.body)return null;
+ // climb to the outermost clickable ancestor (the whole button, not just its text or icon)
+ for(let g=0;g<6;g++){const p=n.parentElement;if(!p||p===document.body||!padClk(p))break;const a=n.getBoundingClientRect(),b=p.getBoundingClientRect();if(b.width*b.height>a.width*a.height*3.5+400)break;n=p}
+ return n}
 function padScrollable(e){let n=e;while(n&&n!==document.body){if(n.scrollHeight>n.clientHeight+4){const o=getComputedStyle(n).overflowY;if(o=='auto'||o=='scroll')return n}n=n.parentElement}return null}
+function padRoots(){const r=[];for(const n of[MMD,LSD,OPD,$('pm'),sm,PMN,$('ov'),PTS]){if(n&&n.getClientRects().length&&getComputedStyle(n).display!='none'&&getComputedStyle(n).visibility!='hidden')r.push(n)}return r}
+function padCands(){const out=[],vw=innerWidth,vh=innerHeight;for(const root of padRoots()){if(root===PTS){PTS.querySelectorAll('button').forEach(b=>out.push(b));continue}
+ for(const n of root.querySelectorAll('*')){if(!padClk(n))continue;const p=n.parentElement;if(p&&p!==root&&padClk(p)&&p!==document.body)continue;const r=n.getBoundingClientRect();if(r.width<8||r.height<8)continue;const cx=r.left+r.width/2,cy=r.top+r.height/2;if(cx<0||cy<0||cx>vw||cy>vh)continue;if(n===root)continue;out.push(n)}}
+ return out}
+function padNav(dx,dy){
+ const cur=padHov(padFind(PD.cx,PD.cy));
+ if(dx&&cur&&cur.tagName=='INPUT'&&cur.type=='range'){const st=Math.max(1,((+cur.max||100)-(+cur.min||0))/20);cur.value=Math.max(+cur.min||0,Math.min(+cur.max||100,+cur.value+dx*st));cur.dispatchEvent(new Event('input',{bubbles:true}));return}
+ const pick=()=>{let best=null,bs=1e9;for(const n of padCands()){if(n===cur)continue;const r=n.getBoundingClientRect(),x=r.left+r.width/2-PD.cx,y=r.top+r.height/2-PD.cy,al=x*dx+y*dy,pe=Math.abs(x*dy)+Math.abs(y*dx);if(al<6)continue;const sc=al+pe*2.2;if(sc<bs){bs=sc;best=n}}return best};
+ let n=pick();
+ if(!n){const sc=padScrollable(padFind(PD.cx,PD.cy))||padScrollable(document.querySelector('#ls,#sm,#oc,.oc'));if(sc&&dy){const o=sc.scrollTop;sc.scrollTop+=dy*200;if(sc.scrollTop!=o)n=pick()}}
+ if(!n)return;try{n.scrollIntoView({block:'nearest',inline:'nearest'})}catch(x){}
+ const r=n.getBoundingClientRect();PD.cx=Math.max(2,Math.min(innerWidth-2,r.left+r.width/2));PD.cy=Math.max(2,Math.min(innerHeight-2,r.top+r.height/2))}
+// tab groups: primary = Sandbox/Open World tabs or the spawn-menu categories; secondary = game-mode list
+function padTabGroup(which){const l=[];const t=LSD&&LSD.style.display!='none'&&LSD.querySelector('.lstabs');if(t)l.push(t);else if(sm.style.display=='flex'){const n=$('sn');if(n)l.push(n)}
+ if(which==1){const m=LSD&&LSD.style.display!='none'&&LSD.querySelector('.mb');if(m&&m.parentElement)return m.parentElement;return null}
+ return l[0]||null}
+function padTab(dir,which){const g=padTabGroup(which);if(!g)return false;const b=[...g.children].filter(x=>/^(BUTTON|DIV)$/.test(x.tagName)&&x.offsetParent!==null);if(b.length<2)return false;let i=b.findIndex(x=>/(^| )on( |$)/.test(x.className));if(i<0)i=0;const j=(i+dir+b.length)%b.length;b[j].click();return true}
 function padClick(x,y){const e=padFind(x,y);if(!e)return;const now=performance.now();
  if(e.tagName=='INPUT'&&e.type=='range'){PD.drag=e;padDrag(x);return}
  for(const t of['mousedown','mouseup'])e.dispatchEvent(new MouseEvent(t,{bubbles:true,cancelable:true,clientX:x,clientY:y,button:0}));
@@ -7603,14 +7624,28 @@ function padBtn(n,dn){
   case 'A':if(pd||P.out&&dn){if(dn)pKt(P.out?'KeyE':'Enter')}else dn?pKd('Space'):pKu('Space');break;
   case 'B':dn?pKd('KeyC'):pKu('KeyC');break;
   case 'X':if(dn)pKt('KeyR');break;
-  case 'L1':dn?pKd('KeyG'):pKu('KeyG');break;
-  case 'R1':veh?(dn?pKd('KeyH'):pKu('KeyH')):(dn?pKd('KeyV'):pKu('KeyV'));break;
+  case 'R1':if(!veh)dn?pKd('KeyG'):pKu('KeyG');break;
+  case 'L1':veh?(dn?pKd('KeyH'):pKu('KeyH')):(dn?pKd('KeyV'):pKu('KeyV'));break;
   case 'R3':if(!veh)dn?pKd('KeyX'):pKu('KeyX');break;
   case 'UP':dn?pKd('KeyE'):pKu('KeyE');break;
   case 'RT':if(dn&&!PD.sel.d)pKt('KeyP');break;
   case 'L2':if(!veh)dn?pMd(2):pMu(2);break;
   case 'R2':if(!veh)dn?pMd(0):pMu(0);break;
  }}
+// ---- aim assist: slows the crosshair on a target and, while aiming or firing, pulls it onto the chest ----
+function padWrap(a){while(a>Math.PI)a-=Math.PI*2;while(a<-Math.PI)a+=Math.PI*2;return a}
+function padTarget(){const cx=cam.position.x,cy=cam.position.y,cz=cam.position.z;let best=null,bs=1e9;
+ for(const e of E){if(e.hp<=0||!e.root)continue;const tx=e.root.x-cx,tz=e.root.z-cz,dd=Math.hypot(tx,tz);if(dd>50||dd<1.2)continue;
+  let ty=(e.root.y>0.5?e.root.y+.3:(e.gy||0)+1.25)-cy;if(ty>3||ty<-4)ty=(e.gy||0)+1.25-cy;
+  const yT=Math.atan2(-tx,-tz),pT=Math.atan2(ty,dd),ye=padWrap(yT-P.yaw),pe=pT-P.pitch,cone=Math.min(.3,.12+1.8/dd),ang=Math.hypot(ye,pe);
+  if(ang<cone&&ang<bs){bs=ang;best={ye,pe,ang,cone,dd,e}}}
+ return best}
+function padAssistSlow(t){const k=(opt.pasl==null?.7:opt.pasl);if(!t)return 1;return 1-.7*k*(1-Math.min(1,t.ang/t.cone)*.5)}
+function padAssist(dt,aim,fireBtn,stick){const t=padTarget();PD.asT=t;if(!t)return;const k=(opt.pasl==null?.7:opt.pasl);
+ // pull: strong while aiming down sights, medium while firing, light otherwise (only while the stick is also moving)
+ let pull=aim?1:(fireBtn?.6:(stick?.3:0));if(!pull)return;
+ const rate=Math.min(1,dt*(aim?9:6)*k*pull+0),f=rate*(1-Math.min(1,t.ang/t.cone)*.35);
+ P.yaw+=t.ye*f;P.pitch=cl(P.pitch+t.pe*f,-1.5,1.5)}
 function padStep(){
  const g=padGet();PD.gp=g;const now=performance.now();
  if(g){const had=PD.on;PD.on=true;if(!had){PD.act=now}}else{if(PD.on)padReleaseAll();PD.on=false;PC.style.display='none';padTestDraw(null);return}
@@ -7623,7 +7658,7 @@ function padStep(){
  const dt=PD.fdt||Math.min(.05,(now-(PD.lt||now))/1000);PD.lt=now;
  const menu=padMenuMode();
  if(menu){ // ---------------- cursor mode ----------------
-  if(!PD.lastMenu){padReleaseAll();PD.cx=innerWidth/2;PD.cy=innerHeight/2;for(const k of['mA','mB','mS','mSel'])PD.bl[k]=1}PD.lastMenu=true;
+  if(!PD.lastMenu){padReleaseAll();PD.cx=innerWidth/2;PD.cy=innerHeight/2;for(const k of['mA','mB','mS','mSel','mU','mD','mL','mR','mL1','mR1','mL2','mR2'])PD.bl[k]=1}PD.lastMenu=true;
   PTS.style.display=PD.testOn?'block':'none';
   const sp=820*dt;PD.cx=Math.max(0,Math.min(innerWidth-2,PD.cx+L[0]*Math.abs(L[0])*sp+((RT?1:0)-(LF?1:0))*0));PD.cy=Math.max(0,Math.min(innerHeight-2,PD.cy+L[1]*Math.abs(L[1])*sp));
   PC.style.left=PD.cx+'px';PC.style.top=PD.cy+'px';PC.style.display='block';
@@ -7632,6 +7667,8 @@ function padStep(){
   if(Math.abs(R[0])>0&&e){const sc=padScrollable(e);if(sc)sc.scrollLeft+=R[0]*700*dt}
   // d-pad nudges the cursor to the next/previous clickable item
   if(PD.drag){if(A)padDrag(PD.cx);else PD.drag=null}
+  if(padEdge('mU',UP)==1)padNav(0,-1);if(padEdge('mD',DN)==1)padNav(0,1);if(padEdge('mL',LF)==1)padNav(-1,0);if(padEdge('mR',RT)==1)padNav(1,0);
+  if(padEdge('mL1',L1)==1)padTab(-1,0);if(padEdge('mR1',R1)==1)padTab(1,0);if(padEdge('mL2',L2)==1)padTab(-1,1);if(padEdge('mR2',R2)==1)padTab(1,1);
   if(padEdge('mA',A)==1){if(PD.testOn){}padClick(PD.cx,PD.cy);if(!playing&&!paused&&!LSO&&MMD.style.display!='block'){const ov=$('ov');if(ov&&ov.style.display!='none')ov.click()}}
   if(padEdge('mB',B)==1){if(PD.testOn)padTestClose();else if(OPD.style.display=='flex'||(MMD.style.display=='block'&&JM.step=='gfx'))pKt('Escape');else if(LSO){pKt('Escape')}else if(paused)pKt('Enter')}
   if(padEdge('mS',STA)==1){if(PD.testOn)padTestClose();else if(paused&&!smv())pKt('Enter');else if(paused&&smv())menuClose();else if(!playing&&!paused&&!LSO&&MMD.style.display!='block'){const ov=$('ov');if(ov&&ov.style.display!='none')ov.click()}}
@@ -7646,15 +7683,19 @@ function padStep(){
   if(padEdge('cdu',UP)==1)pKt('KeyW');if(padEdge('cdd',DN)==1)pKt('KeyS');
   if(padEdge('ca',A)==1)pKt('KeyE');if(padEdge('cb',B)==1)pKt('Escape');return}
  // movement: analog values for speed + digital mirrors for the game's key checks
- PADR=L[0];PADF=-L[1];
+ const pwOn=!veh&&(PW.wh||PW.xd>0),wOn=PD.y.wh;   // a wheel is open: left stick picks, player stands still
+ const Lm=(pwOn||wOn)?[0,0]:L;
+ PADR=Lm[0];PADF=-Lm[1];
  if(veh){PADT=(bv(7)-bv(6))||-L[1];PADS=-L[0];PADF=0;PADR=0}else{PADT=0;PADS=0}
- const mir={KeyW:L[1]<-.3,KeyS:L[1]>.3,KeyA:L[0]<-.3,KeyD:L[0]>.3};
+ const mir={KeyW:Lm[1]<-.3,KeyS:Lm[1]>.3,KeyA:Lm[0]<-.3,KeyD:Lm[0]>.3};
  for(const c in mir){if(mir[c]){keys[c]=1;PD.kd[c]=1}else if(PD.kd[c]){keys[c]=0;PD.kd[c]=0}}
- // look
- const wheelOpen=PD.y.wh;
- if(!wheelOpen&&(R[0]||R[1])){const m=Math.hypot(R[0],R[1]),cv=Math.pow(m,1.55)/m;let kx=R[0]*cv,ky=R[1]*cv,sc=1100*dt*(opt.pls||1);
-  if(opt.pas!==false&&!veh&&!pd&&playing){let best=1;for(const e of E){if(e.hp<=0||!e.root)continue;const dx=e.root.x-P.pos.x,dy=1.35-(cam.position.y-(e.gy||0)),dz2=e.root.z-P.pos.z,dd=Math.hypot(dx,dz2);if(dd>45||dd<1.5)continue;const fw=-Math.sin(P.yaw)*dx-Math.cos(P.yaw)*dz2;if(fw<=0)continue;const ang=Math.abs(Math.atan2(-Math.cos(P.yaw)*dx+Math.sin(P.yaw)*dz2,fw));if(ang<.07+1.2/dd*.05)best=Math.min(best,.55)}sc*=best}
-  pMm(kx*sc,ky*sc*(opt.pinv?-1:1))}
+ // look (right stick); while the power wheel is open the LEFT stick steers it instead
+ if(pwOn){if(L[0]||L[1]){const m=Math.hypot(L[0],L[1]),cv=Math.pow(m,1.55)/m;pMm(L[0]*cv*1100*dt,L[1]*cv*1100*dt)}}
+ else{
+  if(R[0]||R[1]){const m=Math.hypot(R[0],R[1]),cv=Math.pow(m,1.55)/m;let kx=R[0]*cv,ky=R[1]*cv,sc=1100*dt*(opt.pls||1);
+   if(opt.pas!==false&&!veh&&!pd&&playing)sc*=padAssistSlow(PD.asT);
+   pMm(kx*sc,ky*sc*(opt.pinv?-1:1))}
+  if(opt.pas!==false&&!veh&&!pd&&playing&&!P.out)padAssist(dt,!!keys.RMB||P.ads>.3,R2,Math.hypot(R[0],R[1])>.05)}
  // buttons
  const ed=(k,v)=>padEdge(k,v);
  const eR2=ed('R2',R2);if(eR2==1)padBtn('R2',true);if(eR2==-1)padBtn('R2',false);
@@ -7664,14 +7705,19 @@ function padStep(){
  const eL2=ed('L2',L2);if(eL2==1)padBtn('L2',true);if(eL2==-1)padBtn('L2',false);
  const eL1=ed('L1',L1);if(eL1==1)padBtn('L1',true);if(eL1==-1)padBtn('L1',false);
  const eR1=ed('R1',R1);if(eR1==1)padBtn('R1',true);if(eR1==-1)padBtn('R1',false);
- const eR3=ed('R3',R3);if(eR3==1)padBtn('R3',true);if(eR3==-1)padBtn('R3',false);
- // sprint latch (L3)
- if(ed('L3',L3)==1){if(PD.spr){PD.spr=false;pKu('ShiftLeft')}else if(Math.hypot(L[0],L[1])>.3&&!tpOn){PD.spr=true;pKd('ShiftLeft')}}
+ // L3 + R3 together = slow motion (same as T, pressed or held). L3 alone = sprint latch (on release), R3 alone = power wheel
+ const eL3=ed('L3',L3),eR3=ed('R3',R3);
+ if(eR3==1){if(L3&&!veh){PD.tc=1;PD.l3c=PD.r3c=1;pKd('KeyT')}else padBtn('R3',true)}
+ if(eL3==1&&R3&&!PD.tc&&!veh){PD.tc=1;PD.l3c=PD.r3c=1;pKu('KeyX');pKd('KeyT')}
+ if(PD.tc&&(!L3||!R3)){pKu('KeyT');PD.tc=0}
+ if(eR3==-1){if(PD.r3c)PD.r3c=0;else padBtn('R3',false)}
+ if(eL3==-1){if(PD.l3c)PD.l3c=0;else if(PD.spr){PD.spr=false;pKu('ShiftLeft')}else if(Math.hypot(L[0],L[1])>.3&&!tpOn){PD.spr=true;pKd('ShiftLeft')}}
  if(PD.spr&&(Math.hypot(L[0],L[1])<.2||tpOn||veh)){PD.spr=false;pKu('ShiftLeft')}
  // Start = pause / respawn
- if(ed('St',STA)==1)pKt('Enter');
+ const eSt=ed('St',STA);if(eSt==1){PD.stg=1;if(SEL){PD.stc=1;PD.sel.combo=true;pKt('Digit0')}}
+ if(eSt==-1){const g=PD.stg;PD.stg=0;if(PD.stc)PD.stc=0;else if(g)pKt('Enter')}
  // Select (+ chord): spawn menu on release, Select+Up noclip, Select+Right undo last spawn
- const eS=ed('Sel',SEL);if(eS==1){PD.sel.d=1;PD.sel.combo=false}
+ const eS=ed('Sel',SEL);if(eS==1){PD.sel.d=1;PD.sel.combo=false;if(STA){PD.stc=1;PD.sel.combo=true;pKt('Digit0')}}
  if(PD.sel.d){if(ed('SU',UP)==1){PD.sel.combo=true;pKt('KeyB')}if(ed('SR',RT)==1){PD.sel.combo=true;pKt('KeyZ')}}
  if(eS==-1){const c=PD.sel.combo,was=PD.sel.d;PD.sel.d=0;if(was&&!c&&!pd&&!P.out)menuOpen()}
  // d-pad
@@ -7686,7 +7732,7 @@ function padStep(){
  const eY=ed('Y',Y);
  if(eY==1){if(veh)pKt('Tab');else{PD.y.t=now;PD.y.wh=false;PD.y.hi=-1}}
  if(Y&&!veh&&!PD.y.wh&&PD.y.t&&now-PD.y.t>260&&!pd&&!P.out){PD.y.wh=true;PWH.style.display='block';padWheelDraw(-1)}
- if(PD.y.wh){const m=Math.hypot(R[0],R[1]);let hi=PD.y.hi;if(m>.45){const a=(Math.atan2(R[0],-R[1])+Math.PI*2)%(Math.PI*2);hi=Math.round(a/(Math.PI*2/9))%9}if(hi!=PD.y.hi){PD.y.hi=hi;padWheelDraw(hi)}}
+ if(PD.y.wh){const m=Math.hypot(L[0],L[1]);let hi=PD.y.hi;if(m>.45){const a=(Math.atan2(L[0],-L[1])+Math.PI*2)%(Math.PI*2);hi=Math.round(a/(Math.PI*2/9))%9}if(hi!=PD.y.hi){PD.y.hi=hi;padWheelDraw(hi)}}
  if(eY==-1&&!veh&&PD.y.t){if(PD.y.wh){PD.y.wh=false;PWH.style.display='none';if(PD.y.hi>=0)sel(PD.y.hi)}else if(!pd&&!P.out){if(PD.prev!=null&&PD.prev!=cur)sel(PD.prev);else sel((cur+1)%9)}PD.y.t=0}
  if(PD.y.wh&&!Y){PD.y.wh=false;PWH.style.display='none'}
 }
@@ -7696,10 +7742,10 @@ function padStep(){
   const chip=(t,k,def)=>{const on=k=='perf'?perfOn():(opt[k]===undefined?def:!!opt[k]);const b=mkEl('button','ch'+(on?' on':''),t+': '+(on?'ON':'OFF'));b.onclick=()=>{opt[k]=!on;if(k=='perf')padApplyPx();opBuild()};return b};
   r.append(chip('Aim assist','pas',true),chip('Rumble','prm',true),chip('Invert look Y','pinv',false),chip('Swap A/B and X/Y','psw',false),chip('Handheld performance','perf',false));
   const r2=mkEl('div','orow'),lab=mkEl('span','ot','Look speed'),sl=document.createElement('input');sl.type='range';sl.min=30;sl.max=250;sl.value=Math.round((opt.pls||1)*100);const pc=mkEl('span','ot',sl.value+'%');sl.oninput=()=>{opt.pls=sl.value/100;pc.textContent=sl.value+'%'};
-  const tb=mkEl('button','ch','Controller test / button map');tb.onclick=()=>padTestOpen();r2.append(lab,sl,pc,tb);
-  c.insertBefore(h,bk);c.insertBefore(r,bk);c.insertBefore(r2,bk)}}
+  const tb=mkEl('button','ch','Controller test / button map');tb.onclick=()=>padTestOpen();const lab3=mkEl('span','ot','Aim assist strength'),s3=document.createElement('input');s3.type='range';s3.min=0;s3.max=100;s3.value=Math.round((opt.pasl==null?.7:opt.pasl)*100);const p3=mkEl('span','ot',s3.value+'%');s3.oninput=()=>{opt.pasl=s3.value/100;p3.textContent=s3.value+'%'};const r3=mkEl('div','orow');r3.append(lab3,s3,p3);r2.append(lab,sl,pc,tb);
+  c.insertBefore(h,bk);c.insertBefore(r,bk);c.insertBefore(r3,bk);c.insertBefore(r2,bk)}}
 // ---- pause menu legend (also shown on handhelds) ----
-{const o=pmBuild;pmBuild=function(){o.apply(this,arguments);if(!(PD.on||PADAND))return;const p_=$('pm'),l=document.createElement('div');l.id='padLeg';l.innerHTML='<b>L stick</b> move · <b>R stick</b> look · <b>R2</b> fire · <b>L2</b> aim · <b>A</b> jump · <b>B</b> crouch · <b>X</b> reload · <b>Y</b> previous weapon (hold: weapon wheel) · <b>L1</b> grenade · <b>R1</b> use power · <b>R3</b> power wheel (hold + R stick) · <b>L3</b> sprint · <b>D-pad ↑</b> interact · <b>→</b> spawn · <b>←</b> reset (hold) · <b>↓</b> kill (hold) · <b>Select</b> spawn menu (Select+↑ noclip, Select+→ undo spawn) · <b>Start</b> pause. Driving: R2 gas, L2 brake, A handbrake, Y camera, R1 horn, ↑ exit.';p_.append(l)}}
+{const o=pmBuild;pmBuild=function(){o.apply(this,arguments);if(!(PD.on||PADAND))return;const p_=$('pm'),l=document.createElement('div');l.id='padLeg';l.innerHTML='<b>L stick</b> move · <b>R stick</b> look · <b>R2</b> fire · <b>L2</b> aim · <b>A</b> jump · <b>B</b> crouch · <b>X</b> reload · <b>Y</b> previous weapon (hold: weapon wheel, pick with L stick) · <b>L1</b> use power · <b>R1</b> grenade · <b>R3</b> power wheel (hold, pick with L stick) · <b>L3</b> sprint · <b>L3+R3</b> slow motion · <b>D-pad ↑</b> interact · <b>→</b> spawn · <b>←</b> reset (hold) · <b>↓</b> kill (hold) · <b>Select</b> spawn menu (Select+↑ noclip, Select+→ undo spawn) · <b>Start</b> pause · <b>Select+Start</b> NPC reasoning. Menus: D-pad moves between buttons, L1/R1 switch tabs, L2/R2 the second tab row. Driving: R2 gas, L2 brake, A handbrake, Y camera, L1 horn, ↑ exit.';p_.append(l)}}
 // ---- driving tip, version label ----
 // ---- audio unlock hint: a real tap is needed once on Android ----
 setInterval(()=>{try{const ua=navigator.userActivation;PTP.style.display=(PADAND&&ua&&!ua.hasBeenActive)?'block':'none'}catch(x){}},600);
@@ -7712,7 +7758,7 @@ if(perfOn()){try{padApplyPx()}catch(x){}}
 
 function loop(now){requestAnimationFrame(loop);const rdt=Math.min((now-last)/1000,.05),dt=rdt*TS*(paused||tpFrozen()?0:PW.wh?.1:1),wdt=(PW.act===1||tpFrozen())?0:dt;WDT=wdt;last=now;tm+=wdt;dashStep(paused?0:rdt);ws.forEach(s=>s.r=999);ws[5].a=3;
  const w=WP[cur],s=ws[cur],k=keys,fr_=consIn(playing&&!pd?(PADF||(k.KeyW?1:0)-(k.KeyS?1:0)):0,playing&&!pd?(PADR||(k.KeyD?1:0)-(k.KeyA?1:0)):0,dt),f=fr_[0],r=fr_[1];
- const sp0=(k.ShiftLeft||k.ShiftRight)&&f>0&&!P.crouch&&P.ads<.3&&rlT<=0;P.spr+=((sp0?1:0)-P.spr)*Math.min(1,dt*8);
+ const sp0=(k.ShiftLeft||k.ShiftRight)&&f>0&&!P.crouch&&P.ads<.3&&!k.RMB&&rlT<=0;P.spr+=((sp0?1:0)-P.spr)*Math.min(1,dt*8);
  P.ads+=(((k.RMB&&playing&&P.spr<.3&&rlT<=0&&!w.gren&&swT<=0)?1:0)-P.ads)*Math.min(1,dt*(w.scope?6:10));
  const spd=(P.crouch?2:4.2)*(1+P.spr*.65)*(1-.45*P.ads)*(drg?.6:cry?.8:1)*(SMA()?10:1)*waterSpd()*consSpd();let wx=-Math.sin(P.yaw)*f+Math.cos(P.yaw)*r,wz=-Math.cos(P.yaw)*f-Math.sin(P.yaw)*r;const wl=Math.hypot(wx,wz)||1;
  if(nc&&!pd&&!dash)ncMove(dt,f,r);else{P.vel.x+=(wx/wl*spd*(f||r?1:0)-P.vel.x)*Math.min(1,dt*10);P.vel.z+=(wz/wl*spd*(f||r?1:0)-P.vel.z)*Math.min(1,dt*10);if(!dash){{const ns=Math.max(1,Math.ceil(Math.hypot(P.vel.x,P.vel.z)*dt/.25));for(let q=0;q<ns;q++){P.pos.addScaledVector(P.vel,dt/ns);colPush(P.pos,.35,P.jy||0)}}P.pos.x=cl(P.pos.x,-WBD,WBD);P.pos.z=cl(P.pos.z,-WBD,WBD)}}
