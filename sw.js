@@ -1,4 +1,4 @@
-const V='jmod-app-2af996a489',M='jmod-media-df4c9213';
+const V='jmod-app-743cb8bf35',M='jmod-media-df4c9213';
 const APP=['./','index.html','manifest.json'];
 const MEDIA=['icon-192.png','icon-512.png','aud/menu.mp3','aud/mtn.mp3','aud/gy.mp3','aud/city.mp3','aud/afraid.mp3','aud/siren.mp3'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil((async()=>{const a=await caches.open(V);await Promise.allSettled(APP.map(u=>a.add(new Request(u,{cache:'reload'}))));const m=await caches.open(M);await Promise.allSettled(MEDIA.map(async u=>{if(!(await m.match(u)))await m.add(new Request(u,{cache:'reload'}))}))})())});

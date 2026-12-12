@@ -4775,21 +4775,28 @@ function colNPC(e,nb,h){const Q0=e.q0;
 
 // ===== NPC reasoning (key 0): On / Partial / Off =====
 const RSNN=['On','Partial — NPCs are oblivious to you','Off — NPCs do nothing but react physically'];
-{const tt0=tacThink;tacThink=function(e,h){if(e.beh=='friend'&&e.fcmd==2&&tm>(e.fsc||0)){e.fcmd=0;e.mode=1}REAS=RSN==0;const r=tt0.apply(this,arguments);if(RSN==1){e.fight=false;e.agro=0}else if(RSN==2){e.fight=false;e.agro=0;e.atk=false}return r}}
+{const tt0=tacThink;tacThink=function(e,h){if(e.beh=='friend'&&e.fcmd==2&&tm>(e.fsc||0)){e.fcmd=0;e.mode=1}REAS=RSN==0||!!e.v3f;const r=tt0.apply(this,arguments);if(RSN==1&&!e.v3f){e.fight=false;e.agro=0}else if(RSN==2){e.fight=false;e.agro=0;e.atk=false}return r}}
 {const ev0=evt;evt=function(k,p,byP){if(RSN==1&&(byP||p===P.pos))return;return ev0.apply(this,arguments)}}
 {const se0=bxSeesAt;bxSeesAt=function(){if(RSN)return false;return se0.apply(this,arguments)}}
 {const st0=stepE;stepE=function(e,h){
-  if(!RSN||e.hp<=0)return st0.apply(this,arguments);
-  if(RSN==1){const px=P.pos.x,py=P.pos.y,pz=P.pos.z,m0=e.mode;P.pos.set(e.root.x+Math.sin(e.yaw)*300,py,e.root.z+Math.cos(e.yaw)*300);if(e.mode==2)e.mode=0;
-   try{return st0.apply(this,arguments)}finally{P.pos.set(px,py,pz);if(m0==2&&e.mode==0)e.mode=2}}
+  if(e.hp<=0)return st0.apply(this,arguments);
+  if(!RSN){ // On: an enemy that has a friendly NPC much closer than you turns on that friend
+   const ft=v3Foe(e);if(!ft||Math.hypot(ft.root.x-e.root.x,ft.root.z-e.root.z)>.7*Math.hypot(P.pos.x-e.root.x,P.pos.z-e.root.z))return st0.apply(this,arguments);
+   const px=P.pos.x,py=P.pos.y,pz=P.pos.z;P.pos.set(ft.root.x,py,ft.root.z);e.v3f=ft;
+   try{return st0.apply(this,arguments)}finally{P.pos.set(px,py,pz);e.v3f=null}}
+  if(RSN==1){const px=P.pos.x,py=P.pos.y,pz=P.pos.z,m0=e.mode,ft=v3Foe(e);if(ft){P.pos.set(ft.root.x,py,ft.root.z);e.v3f=ft}else P.pos.set(e.root.x+Math.sin(e.yaw)*300,py,e.root.z+Math.cos(e.yaw)*300);if(e.mode==2)e.mode=0;
+   try{return st0.apply(this,arguments)}finally{P.pos.set(px,py,pz);e.v3f=null;if(m0==2&&e.mode==0)e.mode=2}}
   const x0=e.root.x,z0=e.root.z,y0=e.yaw,g0=e.gn;e.gn=0;
   try{return st0.apply(this,arguments)}finally{e.gn=g0;
    if(e.hp>0&&e.down<=0&&e.st<=0&&!e.air&&e.bl<.3&&e.bal<.12&&!(e.heldT>0||e.thrown>0||e.blast>0||e.flinch>0||e.hTm>0)&&!(e.stT>0)){e.root.x=x0;e.root.z=z0;e.yaw=y0;e.spn=0}}}}
+// the nearest visible Friend an armed enemy can fight (used in On and Partial so enemies and friends still deal with each other)
+function v3Foe(e){if(e.beh!='enemy'||e.mode!=0||!e.gn||e.hp<=0||e.pz||e.ko||e.tpGone)return null;let b=null,bd=45*45;
+ for(const o of E){if(o.beh!='friend'||o.hp<=0||o.ko||o.tpGone)continue;const d=(o.root.x-e.root.x)**2+(o.root.z-e.root.z)**2;if(d<bd&&clearLine(e.root.x,1.4,e.root.z,o.com.x,o.com.y,o.com.z)){bd=d;b=o}}return b}
 // ===== Friend alignment =====
 BEHS.push(['friend','Friend','Follows you and attacks anyone who would attack you. Point at one and press H to make it hold, follow or scatter.']);
 {const ab0=applyBeh;applyBeh=function(e,b){if(b=='friend'){e.beh='friend';e.mode=1;e.gn=1;e.gun.visible=true;e.gun.scale.setScalar(.5);e.host=0;e.fcmd=0;e.fr_=1;return}return ab0.apply(this,arguments)}}
 function frHostile(o,e){if(o===e||o.hp<=0||o.ko||o.tpGone||o.beh=='friend'||o.pz)return false;
- if(o.mode==2||o.mode==3&&false)return true;if(o.beh=='enemy'&&(o.fight||o.agro>0)&&o.mode==0)return true;
+ if(o.mode==2||o.mode==3&&false)return true;if(o.beh=='enemy'&&o.mode==0&&(o.fight||o.agro>0||(RSN==1&&o.gn)))return true;
  if(BX.on&&BX.wanted&&o.bxh&&!o.bxSr&&o.K&&(o.K.kind=='pol'||o.K.kind=='swat'))return true;return false}
 function frTarget(e){let b=null,bd=48*48;
  for(const o of E){if(!frHostile(o,e))continue;const d=(o.root.x-e.root.x)**2+(o.root.z-e.root.z)**2;if(d<bd&&clearLine(e.root.x,1.4,e.root.z,o.com.x,o.com.y,o.com.z)){bd=d;b=o}}
@@ -5825,9 +5832,9 @@ function wpPause(e){const W=wpP(e),p=jPause(e)*W.pm;e.wpPs=p;return p}
 function shootW(e){const k=e.wp||'m4',W=WPN[k]||WPN.m4,gp=e.gun.position,dir=V(e.tp.x-gp.x,e.tp.y-gp.y,e.tp.z-gp.z),L=dir.length(),sp=W.sp;
  {const ld=DF[opt.df].ld||0;if(ld){const vx=e.tv?(e.tv.rvx||0):P.vel.x,vz=e.tv?(e.tv.rvz||0):P.vel.z,t_=L/sp*ld;dir.x+=vx*t_;dir.z+=vz*t_}}
  if(k=='bow'){const t=L/sp;dir.y+=.5*9.81*t*t*(.82+R()*.3)}
- dir.normalize();if(e.ai>.5&&!e.tv&&k!='bow'){const g_=V().subVectors(e.q[8],e.q[9]).normalize();if(g_.dot(dir)>.9)dir.copy(g_)}
+ dir.normalize();   // bullets go toward the target (they used to follow the swaying barrel, which put almost every shot above and beside the player)
  if(k!='bow')evt('shot',e.root,0);
- const sk=(.03+L*.0035)*DF[opt.df].spr*(e.tv?.4:1)*W.spr,n=W.pel||1,dm=(k=='bow'?46:k=='m870'?9.5:8)*DF[opt.df].dmg*(e.tv?(k=='bow'?1.4:1.7):1)*(k=='bow'?1:W.dmg);
+ const sk=(.03+L*.0035)*(e.beh=='friend'?Math.min(.8,DF[opt.df].spr):DF[opt.df].spr)*(e.tv?.4:1)*W.spr,n=W.pel||1,dm=(k=='bow'?46:k=='m870'?9.5:8)*DF[opt.df].dmg*(e.tv?(k=='bow'?1.4:1.7):1)*(k=='bow'?1:W.dmg);
  for(let i=0;i<n;i++){const d=dir.clone();d.add(V(R()-.5,R()-.5,R()-.5).multiplyScalar(sk*(n>1?2.6:1))).normalize();
   const b={p:gp.clone().addScaledVector(d,.6),v:d.multiplyScalar(sp*(n>1?.9+R()*.2:1)),d:W.drag||3e-4,dmg:dm*(n>1?1:1),o:1,t:0,of:e,nop:e.mode==1||e.mode==3};if(k=='bow')b.ar=1;bs.push(b)}
  const d0=dir;e.pv[8].addScaledVector(d0,k=='m870'?-.03:-.01);e.pv[9].addScaledVector(d0,k=='m870'?-.03:-.01);
@@ -7523,7 +7530,7 @@ for(const ev of['pointerdown','keydown','touchstart'])addEventListener(ev,()=>{f
 
 
 // ===== Controller (gamepad) layer + handheld performance =====
-var BUILD_ANDROID=true;var BUILD_NUM=54;   // pgj flips this to true for the Android build
+var BUILD_ANDROID=true;var BUILD_NUM=55;   // pgj flips this to true for the Android build
 var PADF=0,PADR=0,PADT=0,PADS=0;   // analog move inputs read by the main loop / vehicle code
 const PADAND=/Android/i.test(navigator.userAgent);
 if(opt.pls===undefined)opt.pls=1;if(opt.pas===undefined)opt.pas=true;if(opt.prm===undefined)opt.prm=true;
@@ -7590,12 +7597,12 @@ function padHov(e){let n=e;while(n&&n!==document.body&&!padClk(n))n=n.parentElem
  for(let g=0;g<6;g++){const p=n.parentElement;if(!p||p===document.body||!padClk(p))break;const a=n.getBoundingClientRect(),b=p.getBoundingClientRect();if(b.width*b.height>a.width*a.height*3.5+400)break;n=p}
  return n}
 function padScrollable(e){let n=e;while(n&&n!==document.body){if(n.scrollHeight>n.clientHeight+4){const o=getComputedStyle(n).overflowY;if(o=='auto'||o=='scroll')return n}n=n.parentElement}return null}
-function padRoots(){const r=[];for(const n of[MMD,LSD,OPD,$('pm'),sm,PMN,$('ov'),PTS]){if(n&&n.getClientRects().length&&getComputedStyle(n).display!='none'&&getComputedStyle(n).visibility!='hidden')r.push(n)}return r}
+function padRoots(){const r=[];if(PSL&&PSL.isConnected)return[PSL];for(const n of[MMD,LSD,OPD,$('pm'),sm,PMN,$('ov'),PTS]){if(n&&n.getClientRects().length&&getComputedStyle(n).display!='none'&&getComputedStyle(n).visibility!='hidden')r.push(n)}return r}
 function padCands(){const out=[],vw=innerWidth,vh=innerHeight;for(const root of padRoots()){if(root===PTS){PTS.querySelectorAll('button').forEach(b=>out.push(b));continue}
  for(const n of root.querySelectorAll('*')){if(!padClk(n))continue;const p=n.parentElement;if(p&&p!==root&&padClk(p)&&p!==document.body)continue;const r=n.getBoundingClientRect();if(r.width<8||r.height<8)continue;const cx=r.left+r.width/2,cy=r.top+r.height/2;if(cx<0||cy<0||cx>vw||cy>vh)continue;if(n===root)continue;out.push(n)}}
  return out}
 function padNav(dx,dy){
- const cur=PD.nv||padHov(padFind(PD.cx,PD.cy));
+ const first=!PD.nv&&!PD.cv;PD.cv=false;const cur=PD.nv||(first?null:padHov(padFind(PD.cx,PD.cy)));
  if(dx&&cur&&cur.tagName=='INPUT'&&cur.type=='range'){const st=Math.max(1,((+cur.max||100)-(+cur.min||0))/20);cur.value=Math.max(+cur.min||0,Math.min(+cur.max||100,+cur.value+dx*st));cur.dispatchEvent(new Event('input',{bubbles:true}));PD.nv=cur;return}
  let ox=PD.cx,oy=PD.cy;if(cur){const r=cur.getBoundingClientRect();ox=r.left+r.width/2;oy=r.top+r.height/2}
  const pick=any=>{let best=null,bs=1e9;for(const n of padCands()){if(n===cur)continue;const r=n.getBoundingClientRect(),x=r.left+r.width/2-ox,y=r.top+r.height/2-oy,al=x*dx+y*dy,pe=Math.abs(x*dy)+Math.abs(y*dx);if(!any&&al<6)continue;const sc=any?Math.hypot(x,y):al+pe*2.2;if(sc<bs){bs=sc;best=n}}return best};
@@ -7608,8 +7615,15 @@ function padNav(dx,dy){
 function padTabGroup(which){const l=[];const t=LSD&&LSD.style.display!='none'&&LSD.querySelector('.lstabs');if(t)l.push(t);else if(sm.style.display=='flex'){const n=$('sn');if(n)l.push(n)}
  if(which==1){const m=LSD&&LSD.style.display!='none'&&LSD.querySelector('.mb');if(m&&m.parentElement)return m.parentElement;return null}
  return l[0]||null}
-function padTab(dir,which){const g=padTabGroup(which);if(!g)return false;const b=[...g.children].filter(x=>/^(BUTTON|DIV)$/.test(x.tagName)&&x.offsetParent!==null);if(b.length<2)return false;let i=b.findIndex(x=>/(^| )on( |$)/.test(x.className));if(i<0)i=0;const j=(i+dir+b.length)%b.length;b[j].click();return true}
+function padTab(dir,which){if(PSL)return false;if(!which&&typeof PMO!=='undefined'&&PMO&&PMN.style.display!='none'){const t=[...PMN.querySelectorAll('.tab[data-t]')];if(t.length>1){const i=Math.max(0,t.findIndex(x=>x.dataset.t==PMT));t[(i+dir+t.length)%t.length].click();PD.nv=null;return true}return false}const g=padTabGroup(which);if(!g)return false;const b=[...g.children].filter(x=>/^(BUTTON|DIV)$/.test(x.tagName)&&x.offsetParent!==null);if(b.length<2)return false;let i=b.findIndex(x=>/(^| )on( |$)/.test(x.className));if(i<0)i=0;const j=(i+dir+b.length)%b.length;b[j].click();return true}
+var PSL=null;
+function padSelClose(){if(PSL){PSL.remove();PSL=null}PD.nv=null}
+function padSelOpen(s){padSelClose();const d=document.createElement('div');d.id='padsel';d.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99998;background:#0b141c;border:2px solid #3fd0ff;border-radius:10px;padding:8px;min-width:240px;max-width:80vw;max-height:78vh;overflow-y:auto;box-shadow:0 0 30px #000c;font:14px system-ui';
+ [...s.options].forEach((o,i)=>{const b=document.createElement('button');b.textContent=o.text;b.style.cssText='display:block;width:100%;text-align:left;margin:3px 0;padding:9px 12px;border-radius:6px;border:1px solid '+(s.selectedIndex==i?'#4dff9a':'#2c4a5a')+';background:'+(s.selectedIndex==i?'#12402a':'#13202b')+';color:#e8f6ff;cursor:pointer;font:inherit';
+  b.onclick=()=>{s.selectedIndex=i;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}));padSelClose()};d.append(b)});
+ document.body.append(d);PSL=d;PD.nv=null;const on=d.querySelector('button[style*="4dff9a"]')||d.querySelector('button');if(on){PD.nv=on;PD.cv=false;on.scrollIntoView({block:'center'})}}
 function padClick(x,y,el){const e=el||padFind(x,y);if(!e)return;const now=performance.now();
+ if(e.tagName=='SELECT'||(e.closest&&e.closest('select'))){padSelOpen(e.tagName=='SELECT'?e:e.closest('select'));return}
  if(e.tagName=='INPUT'&&e.type=='range'){PD.drag=e;padDrag(x);return}
  for(const t of['mousedown','mouseup'])e.dispatchEvent(new MouseEvent(t,{bubbles:true,cancelable:true,clientX:x,clientY:y,button:0}));
  e.click();if(PD.lastClick.n===e&&now-PD.lastClick.t<450)e.dispatchEvent(new MouseEvent('dblclick',{bubbles:true,cancelable:true,clientX:x,clientY:y,button:0}));PD.lastClick={n:e,t:now}}
@@ -7654,6 +7668,8 @@ function padAssist(dt,aim,fireBtn,stick){const t=padTarget(),pv=PD.asT;PD.asT=t;
 // Start always closes whatever menu is up: options, level select, spawn menu, pause menu, or the tap-to-play overlay
 function padDismiss(){
  if(PD.testOn){padTestClose();return}
+ if(PSL){padSelClose();return}
+ if(typeof PMO!=='undefined'&&PMO){pmClose();return}
  if(OPD.style.display=='flex'){const from=JM.opRet;opClose();if(from=='pm'&&paused&&!smv())pKt('Enter');return}
  if(smv()){menuClose();return}
  if(LSO){pKt('Escape');if(paused&&!LSO&&$('pm').style.display!='none'&&OPD.style.display!='flex')pKt('Enter');return}
@@ -7672,12 +7688,13 @@ function padStep(){
  const dt=PD.fdt||Math.min(.05,(now-(PD.lt||now))/1000);PD.lt=now;
  const menu=padMenuMode();
  if(menu){ // ---------------- cursor mode ----------------
-  if(!PD.lastMenu){padReleaseAll();PD.cx=innerWidth/2;PD.cy=innerHeight/2;for(const k of['mA','mB','mS','mSel','mU','mD','mL','mR','mL1','mR1','mL2','mR2','cs'])PD.bl[k]=1}PD.lastMenu=true;
+  if(!PD.lastMenu){padReleaseAll();PD.cx=innerWidth/2;PD.cy=innerHeight/2;PD.cv=false;PD.nv=null;for(const k of['mA','mB','mS','mSel','mU','mD','mL','mR','mL1','mR1','mL2','mR2','cs'])PD.bl[k]=1}PD.lastMenu=true;
   PTS.style.display=PD.testOn?'block':'none';
   const sp=820*dt,lm=Math.hypot(L[0],L[1]);
-  if(PD.nv&&(lm>.3||!PD.nv.isConnected||!PD.nv.getClientRects().length))PD.nv=null;
+  if(lm>.3)PD.cv=true;if(PD.nv&&(lm>.3||!PD.nv.isConnected||!PD.nv.getClientRects().length))PD.nv=null;
   let e=null;document.querySelectorAll('.padhov').forEach(n=>n.classList.remove('padhov'));
   if(PD.nv){PC.style.display='none';PD.nv.classList.add('padhov');e=PD.nv}
+  else if(!PD.cv){PC.style.display='none'}
   else{PD.cx=Math.max(0,Math.min(innerWidth-2,PD.cx+L[0]*Math.abs(L[0])*sp));PD.cy=Math.max(0,Math.min(innerHeight-2,PD.cy+L[1]*Math.abs(L[1])*sp));
    PC.style.left=PD.cx+'px';PC.style.top=PD.cy+'px';PC.style.display='block';e=padFind(PD.cx,PD.cy);const h=e&&padHov(e);if(h)h.classList.add('padhov')}
   if(Math.abs(R[1])>0&&e){const sc=padScrollable(e);if(sc)sc.scrollTop+=R[1]*700*dt}
@@ -7686,10 +7703,10 @@ function padStep(){
   if(PD.drag){if(A)padDrag(PD.cx);else PD.drag=null}
   if(padEdge('mU',UP)==1)padNav(0,-1);if(padEdge('mD',DN)==1)padNav(0,1);if(padEdge('mL',LF)==1)padNav(-1,0);if(padEdge('mR',RT)==1)padNav(1,0);
   if(padEdge('mL1',L1)==1)padTab(-1,0);if(padEdge('mR1',R1)==1)padTab(1,0);if(padEdge('mL2',L2)==1)padTab(-1,1);if(padEdge('mR2',R2)==1)padTab(1,1);
-  if(padEdge('mA',A)==1){if(PD.nv){const r=PD.nv.getBoundingClientRect();padClick(r.left+r.width/2,r.top+r.height/2,PD.nv)}else padClick(PD.cx,PD.cy);if(!playing&&!paused&&!LSO&&MMD.style.display!='block'){const ov=$('ov');if(ov&&ov.style.display!='none')ov.click()}}
-  if(padEdge('mB',B)==1){if(PD.testOn)padTestClose();else if(OPD.style.display=='flex'||(MMD.style.display=='block'&&JM.step=='gfx'))pKt('Escape');else if(LSO){pKt('Escape')}else if(paused)pKt('Enter')}
+  if(padEdge('mA',A)==1){if(!PD.nv&&!PD.cv){}else if(PD.nv){const r=PD.nv.getBoundingClientRect();padClick(r.left+r.width/2,r.top+r.height/2,PD.nv)}else padClick(PD.cx,PD.cy);if(!playing&&!paused&&!LSO&&MMD.style.display!='block'){const ov=$('ov');if(ov&&ov.style.display!='none')ov.click()}}
+  if(padEdge('mB',B)==1){if(PD.testOn)padTestClose();else if(PSL)padSelClose();else if(typeof PMO!=='undefined'&&PMO)pmClose();else if(OPD.style.display=='flex'||(MMD.style.display=='block'&&JM.step=='gfx'))pKt('Escape');else if(LSO){pKt('Escape')}else if(paused)pKt('Enter')}
   if(padEdge('mS',STA)==1)padDismiss();
-  if(padEdge('mSel',SEL)==1){if(smv())menuClose()}
+  if(padEdge('mSel',SEL)==1){if(PSL)padSelClose();else if(typeof PMO!=='undefined'&&PMO)pmClose();else if(smv())menuClose()}
   return}
  // ---------------- in-game ----------------
  if(PD.lastMenu){PD.lastMenu=false;PC.style.display='none';document.querySelectorAll('.padhov').forEach(n=>n.classList.remove('padhov'));padReleaseAll();for(const k of['A','B','X','Y','L1','R1','R3','L2','R2','L3','St','Sel','UP','RT','LF','DN','SU','SR','cu','cd','cdu','cdd','ca','cb'])PD.bl[k]=1;PD.sel.d=0}
@@ -7724,11 +7741,11 @@ function padStep(){
  const eR1=ed('R1',R1);
  if(tpOn&&!veh){   // teleport aim (L1 held): R1 tap = lock onto the nearest enemy, R1 hold = rotate the red arrow (like Shift)
   if(eR1==1){PD.r1t=now;PD.r1h=0}
-  if(R1&&PD.r1t&&!PD.r1h&&now-PD.r1t>200){PD.r1h=1;pKd('ShiftLeft')}
-  if(eR1==-1){if(PD.r1h){pKu('ShiftLeft');PD.r1h=0}else if(PD.r1t){PD.tlk=!PD.tlk;note(PD.tlk?'Teleport lock: you will face the nearest enemy':'Teleport lock off')}PD.r1t=0}
+  if(R1&&PD.r1t&&!PD.r1h&&now-PD.r1t>260){PD.r1h=1;pKd('ShiftLeft')}
+  if(eR1==-1){if(PD.r1h){try{tpSh=null}catch(x){}pKu('ShiftLeft');PD.r1h=0}else if(PD.r1t){pKd('ShiftLeft');pKu('ShiftLeft')}PD.r1t=0}   // quick tap = toggle the persistent lock-in (same as tapping Shift on PC)
  }else{
   if(eR1==1){PD.r1g=1;padBtn('R1',true)}
-  if(eR1==-1){if(PD.r1h){pKu('ShiftLeft');PD.r1h=0}PD.r1t=0;if(PD.r1g){PD.r1g=0;padBtn('R1',false)}}
+  if(eR1==-1){if(PD.r1h){try{tpSh=null}catch(x){}pKu('ShiftLeft');PD.r1h=0}PD.r1t=0;if(PD.r1g){PD.r1g=0;padBtn('R1',false)}}
  }
  // L3 + R3 together = slow motion (same as T, pressed or held). L3 alone = sprint latch (on release), R3 alone = power wheel
  const eL3=ed('L3',L3),eR3=ed('R3',R3);
@@ -7763,7 +7780,6 @@ function padStep(){
 }
 // ---- Options: Controller section ----
 // teleport lock (L1 held, R1 tapped): face the nearest enemy after teleporting
-{const o=tpEnd;tpEnd=function(){if(tpOn&&PD.tlk){try{let b=null,bd=1e9;for(const e of tpEnemies()){if(e.hp<=0||!e.root)continue;const d=Math.hypot(e.root.x-tp.p.x,e.root.z-tp.p.z);if(d>1.2&&d<90&&d<bd){bd=d;b=e}}if(b){tp.lk=b;tp.adj=true;tp.yaw=Math.atan2(-(b.root.x-tp.p.x),-(b.root.z-tp.p.z))}}catch(x){}}PD.tlk=false;return o.apply(this,arguments)}}
 // Level Select keeps its scroll position when a setting is changed
 {const o=lsRender;lsRender=function(){const a=LSD.scrollTop,l0=LSD.querySelector('.lsL'),r0=LSD.querySelector('.lsR'),b=l0?l0.scrollTop:0,c=r0?r0.scrollTop:0;const ret=o.apply(this,arguments);LSD.scrollTop=a;const l1=LSD.querySelector('.lsL'),r1=LSD.querySelector('.lsR');if(l1)l1.scrollTop=b;if(r1)r1.scrollTop=c;return ret}}
 // ---- pause menu legend (also shown on handhelds) ----
@@ -7823,11 +7839,11 @@ addEventListener('keydown',e=>{if(e.code!=='Space'||e.repeat||!playing||paused||
 // ---- difficulty: the old default is the new Easy; each step up is far sharper; Brutal is relentless. (Bot health multipliers are unchanged.) ----
 {const hp=[1,1,2,2,2.5];
  const T_=[
-  {n:'Easy',   spr:.2,  dmg:1.55,cd:.45,tn:2.8,cv:1.9,dg:1,mv:1.28,aim:.92, rt:.22,hd:1.4,ld:.35,a:.08, pa:.9, lo:.8, hi:1.5},
-  {n:'Normal', spr:.13, dmg:1.7, cd:.35,tn:3.8,cv:2.5,dg:1,mv:1.36,aim:.945,rt:.15,hd:2,  ld:.7, a:.05, pa:.7, lo:.5, hi:1.0},
-  {n:'Hard',   spr:.07, dmg:1.9, cd:.25,tn:5.2,cv:3.2,dg:1,mv:1.46,aim:.965,rt:.09,hd:2.6,ld:.95,a:.03, pa:.5, lo:.32,hi:.65},
-  {n:'Expert', spr:.035,dmg:2.1, cd:.18,tn:7,  cv:3.9,dg:1,mv:1.56,aim:.98, rt:.05,hd:3.1,ld:1.1,a:.016,pa:.35,lo:.2, hi:.42},
-  {n:'Brutal', spr:.012,dmg:2.4, cd:.11,tn:10, cv:4.6,dg:1,mv:1.7, aim:.99, rt:.02,hd:3.7,ld:1.3,a:.006,pa:.2, lo:.08,hi:.2}];
+  {n:'Easy',   spr:2.8, dmg:1.4, cd:.45,tn:2.8,cv:1.9,dg:1,mv:1.28,aim:.9, rt:.22,hd:1.4,ld:.3, a:.08, pa:.9, lo:.8, hi:1.5},
+  {n:'Normal', spr:1.45,dmg:1.4, cd:.35,tn:3.8,cv:2.2,dg:1,mv:1.36,aim:.88,rt:.15,hd:2,  ld:.55,a:.05, pa:.7, lo:.5, hi:1.0},
+  {n:'Hard',   spr:1.4, dmg:1.4,cd:.25,tn:5.2,cv:2.5,dg:1,mv:1.46,aim:.86,rt:.09,hd:2.6,ld:.8, a:.03, pa:.5, lo:.3, hi:.6},
+  {n:'Expert', spr:1.2, dmg:1.55, cd:.18,tn:7,  cv:2.7,dg:1,mv:1.56,aim:.84,rt:.05,hd:3.1,ld:.95,a:.016,pa:.35,lo:.2, hi:.4},
+  {n:'Brutal', spr:.65, dmg:1.6, cd:.11,tn:10, cv:3.0,dg:1,mv:1.7, aim:.82,rt:.02,hd:3.7,ld:1.0,a:.006,pa:.2, lo:.1, hi:.22}];
  DF.length=0;T_.forEach((d,i)=>{d.hp=hp[i];DF.push(d)});
  DFD.length=0;DFD.push('Bots hit you sometimes, react at an ordinary pace and take cover now and then.',
   'Noticeably sharper: they lead their shots, use cover and crouching, and their bullets hit harder.',
