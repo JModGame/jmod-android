@@ -342,8 +342,8 @@ function hitTest(p0,sk){for(const e of E){if(e===sk||(!opt.ff&&GM.on&&GM.tm&&e.t
 function updB(dt){let n=0,hn=0;for(let i=bs.length-1;i>=0;i--){const b=bs[i];BXTSB=b.ts?1:0;b.t+=dt;const sp=b.v.length(),k=Math.ceil(sp*dt/.1),st=b.v.clone().multiplyScalar(dt/k);let dead=0;
  for(let j=0;j<k&&!dead;j++){b.p.add(st);
   if(b.p.y<=0){emit(b.p,V(0,1,0),6,[.7,.7,.7],2.5);if(HQ)hqImpact(b.p,b.v);dead=1}
-  else if(colHit(b.p,(b.o&&BX.on)?0:b.dmg*(b.o&&b.of&&b.of.brk&&!b.of.brk.gone?5:1),b.v)){emit(b.p,V(0,1,0),6,[.7,.7,.7],2.5);if(HQ)hqImpact(b.p,b.v);dead=1}
- else if(rfHit(b.p,(b.o&&BX.on)?0:b.dmg,b.v)){dead=1}else if(GM.on&&gmBullet(b)){dead=1}else if(!b.o){for(const o of E)if(o.fight&&o.hp>0&&o.nearMiss<=0){const dx=b.p.x-o.com.x,dz=b.p.z-o.com.z;if(dx*dx+dz*dz<1.2&&Math.abs(b.p.y-o.com.y)<1.4)o.nearMiss=.3}const h=hitTest(b.p);if(h){plAct=1;hurt(h.e,h.si,h.t,b.v.clone().normalize(),b.dmg);plAct=0;P.lh=h.e;P.lht=tm;dead=1}}
+  else if(colHit(b.p,(GEOSOFT||(b.o&&BX.on))?0:b.dmg*(b.o&&b.of&&b.of.brk&&!b.of.brk.gone?5:1),b.v)){emit(b.p,V(0,1,0),6,[.7,.7,.7],2.5);if(HQ)hqImpact(b.p,b.v);dead=1}
+ else if(rfHit(b.p,(GEOSOFT||(b.o&&BX.on))?0:b.dmg,b.v)){dead=1}else if(GM.on&&gmBullet(b)){dead=1}else if(!b.o){for(const o of E)if(o.fight&&o.hp>0&&o.nearMiss<=0){const dx=b.p.x-o.com.x,dz=b.p.z-o.com.z;if(dx*dx+dz*dz<1.2&&Math.abs(b.p.y-o.com.y)<1.4)o.nearMiss=.3}const h=hitTest(b.p);if(h){plAct=1;hurt(h.e,h.si,h.t,b.v.clone().normalize(),b.dmg);plAct=0;P.lh=h.e;P.lht=tm;dead=1}}
   else{if(!b.nop&&(opt.ff||!(GM.on&&GM.tm&&b.of&&b.of.team===P.team))&&b.p.y<P.eyeH+(P.jy||0)+.1&&b.p.y>(P.jy||0)&&Math.hypot(b.p.x-P.pos.x,b.p.z-P.pos.z)<.3){ATK=b.of;hitP(b.dmg,'bullet',b.v);ATK=null;dead=1}else{const h=hitTest(b.p,b.of);if(h){ATK=b.of;hurt(h.e,h.si,h.t,b.v.clone().normalize(),b.dmg);ATK=null;dead=1}}}}
  b.v.y-=9.81*dt;b.v.multiplyScalar(1-b.d*b.v.length()*dt);
  if(n<MB){trp.set([b.p.x,b.p.y,b.p.z,b.p.x-b.v.x*.012,b.p.y-b.v.y*.012,b.p.z-b.v.z*.012],n*6);n++}
@@ -657,9 +657,7 @@ function build(){makeThumbs();sm.innerHTML='';const w=mkEl('div'),nav=mkEl('div'
  if(c.secs)for(const s of c.secs){const g=sec(s.h);for(const it of s.it){const nm=s.h+' · '+it.n,b=mkEl('button','it'+(selN==nm?' on':''),(it.img?'<img src="'+it.img+'">':'<div class="ph"></div>')+'<div>'+it.n+'</div>');
    b.onclick=()=>{selS=itemSp(it);selN=nm;note('Spawner: '+nm);menuClose();if(forceSp)sel(7)};g.append(b)}}
  else if(c.tab=='Level'){let g=sec('Levels');LVORD().forEach(i=>btn(g,LVN[i],()=>{setLevel(i);build()},curLV==i));g=sec('Weather');['Clear','Rain','Snow','Fog','Thunderstorm'].forEach((t,i)=>btn(g,t,()=>{setWx(i);build()},wxT==i));g=sec('Time of day');btn(g,'Default',()=>applySky(skyDef()),false);['Noon','Golden hour','Overcast','Dawn','Dusk','Night'].forEach((t,i)=>btn(g,t,()=>applySky(SK[i]),false))}
- else{let g=sec('Settings');[['Enemy health bars','hb'],['Damage indicators','dn'],['Friendly fire (team modes)','ff']].forEach(([t,k])=>btn(g,t+': '+(opt[k]?'ON':'OFF'),()=>{opt[k]=!opt[k];build()},opt[k]));g=sec('Graphics');[['Basic',0],['High Quality',1]].forEach(([t,v])=>btn(g,t,()=>{gfxPick(!!v);build()},!!v==HQ));mid.append(mkEl('div','txt','<small>High Quality: detailed faces and weapons, bloom and HDR lighting, 3D tracers, shell casings, impact decals and blood droplets. Needs a decent GPU.</small>'));g=sec('Blood');['Off','Normal','Extra'].forEach((t,i)=>btn(g,t,()=>{opt.bl=i;build()},opt.bl==i));mid.append(mkEl('div','txt','<small>Extra: more blood effects, and splatters on floors and walls for 10 seconds.</small>'));
-  g=sec('NPC difficulty');DF.forEach((d,i)=>btn(g,d.n,()=>{opt.df=i;build()},opt.df==i));mid.append(mkEl('div','txt','<small>'+DFD[opt.df]+'</small>'));
-  g=sec('NPC resilience');RSL.forEach((d,i)=>btn(g,d,()=>{opt.rs=i;build()},(opt.rs||0)==i));mid.append(mkEl('div','txt','<small>'+RSLD[opt.rs||0]+'</small>'));g=sec('Debug');[['Player invincibility','inv'],['No reload','nr'],['Infinite ammo','ia']].forEach(([t,k])=>btn(g,t+': '+(opt[k]?'ON':'OFF'),()=>{opt[k]=!opt[k];build()},opt[k]))}
+ else{stgRender(mid,'sm',build)}
  if(c.secs){const lb=mkEl('label','txt','<input type="checkbox" '+(forceSp?'checked':'')+' style="vertical-align:middle"> Force Spawner (equip the Spawner after picking)');lb.style.cssText='display:block;margin-top:12px;cursor:pointer;padding:6px 0';lb.firstChild.onchange=ev=>{forceSp=ev.target.checked};mid.append(lb)}
  mid.append(mkEl('div','txt','<br>Pick one to wield the Spawner · click empty space or press Q to close'));w.append(nav,mid);if(rp_.firstChild)w.append(rp_);sm.append(w)}
 sm.onclick=e=>{if(!e.target.closest('button,h4,.txt,select,#sright'))menuClose()};
@@ -4374,7 +4372,7 @@ function mmItem(t,f,cur){const b=mkEl('button','mi'+(cur?' cur':''),t);b.onclick
 function mmRender(){MMD.innerHTML='';const mo=mkEl('div','mo');
  if(JM.step=='main'){mo.append(mmItem('Start Game',()=>{JM.step='gfx';mmRender()}),mmItem('Options',()=>opOpen('mm')))}
  else{mo.append(mkEl('div','mh','Select graphics'),mmItem('Basic Graphics',()=>mmGfx(false),!HQ),mmItem('High Quality',()=>mmGfx(true),HQ));const b=mkEl('button','mb2','← Back');b.onclick=()=>{JM.step='main';mmRender()};mo.append(b)}
- MMD.append(mo,mkEl('div','ver','Version 0.1'+(BUILD_ANDROID?' · Android':'')+(BUILD_NUM?' · build '+BUILD_NUM:'')))}
+ MMD.append(mo,mkEl('div','ver','Version 0.2'+(BUILD_ANDROID?(()=>{try{return PADAND?' · Android':' · Web'}catch(x){return ' · Android'}})():'')+(BUILD_NUM?' · build '+BUILD_NUM:'')))}
 function mmShow(){GM.started=false;gfxSel=true;JM.step='main';paused=true;playing=false;fire=false;try{document.exitPointerLock()}catch(x){}for(const k in keys)keys[k]=0;$('pm').style.display='none';$('ov').style.display='none';sm.style.display='none';try{hideLS()}catch(x){}OPD.style.display='none';mmRender();MMD.style.display='block'}
 function mmGfx(on){gfxSel=true;gfxPick(on);GM.booted=true;MMD.style.display='none';openLS()}
 // ---- options ----
@@ -7493,7 +7491,7 @@ function auPaused(){return paused&&!MMD_UP()}
 function MMD_UP(){return MMD.style.display=='block'||(AU.lsM&&LSO)}
 function auWant(){const w={};if(document.hidden)return w;const menu=MMD_UP();
  if(menu){if(opt.mu!==false)w.menu=1;return w}
- const duck=paused?.35:1;
+ const frz=(typeof PW!=='undefined'&&PW.act===1)||tpOn;AU.frz=frz;const duck=frz?0:(paused?.35:1);
  if(opt.mu!==false){if(curLV==8)w.mtn=duck;else if(curLV==11)w.gy=duck}
  if(curLV==36&&ac&&opt.am!==false&&!pd){const a=AU.afr?1:0;w.city=(1-a)*duck;w.afraid=a*duck}
  if(AU.sirD<170&&ac&&!paused&&BX.on&&BX.wanted)w.siren=Math.pow(1-AU.sirD/170,1.3)*.9+.06;
@@ -7501,7 +7499,7 @@ function auWant(){const w={};if(document.hidden)return w;const menu=MMD_UP();
 function auTick(){const dt=.06;let w;try{w=auWant()}catch(x){w={}}
  if(!LSO)AU.lsM=false;
  for(const n in AUT){const d=AUT[n];let tg=(w[n]||0)*d[1]*(d[2]==0?(opt.mv==null?.8:opt.mv):1);const t=AU.tr[n];if(!t&&tg<=0)continue;const T_=auTrack(n);T_.tg=Math.min(1,tg);if(T_.bad)continue;
-  const spd=d[2]==2?dt/.35:dt/1.6;T_.cur+=Math.max(-spd,Math.min(spd,T_.tg-T_.cur));if(Math.abs(T_.tg-T_.cur)<.002)T_.cur=T_.tg;
+  const spd=d[2]==2?dt/.35:(AU.frz?dt/.25:dt/1.6);T_.cur+=Math.max(-spd,Math.min(spd,T_.tg-T_.cur));if(Math.abs(T_.tg-T_.cur)<.002)T_.cur=T_.tg;
   try{T_.a.volume=Math.max(0,Math.min(1,T_.cur))}catch(x){}
   if(T_.tg>0&&T_.a.paused){const now=performance.now();if(now>T_.rt){T_.rt=now+900;const p=T_.a.play();if(p&&p.catch)p.catch(()=>{})}}
   else if(T_.tg<=0&&T_.cur<=0&&!T_.a.paused)T_.a.pause()}}
@@ -7517,20 +7515,17 @@ for(const ev of['pointerdown','keydown','touchstart'])addEventListener(ev,()=>{f
    AU.afN=c;if(c>=3){AU.afr=true;AU.afT=n+7000}else if(AU.afr&&n>AU.afT&&c==0)AU.afr=false}
   if(curLV!=36)AU.afr=false;
   if(BX.on&&BX.wanted&&n>AU.sirT){AU.sirT=n+300;let d=1e9;for(const c of BX.cars)if(c.pol&&!c.par&&!c.dep){const q=bxDist(c.x,c.z);if(q<d)d=q}AU.sirD=d}else if(!(BX.on&&BX.wanted))AU.sirD=1e9;
-  if(GM.on&&GM.mode=='dm'){const v=GM.tm?GM.sc[P.team]:GM.sc[0];if(AU.sc!=null&&v>AU.sc)auDot();AU.sc=v}else AU.sc=null}catch(x){if(!AU.er){AU.er=1;console.warn('aud',x)}}
+  if(GM.on&&GM.mode=='dm'){const v=GM.tm?GM.sc[P.team]:GM.sc[0];const kk=GM.k||0;if(AU.sc!=null&&v>AU.sc&&(!GM.tm||kk>AU.kk))auDot();AU.sc=v;AU.kk=kk}else AU.sc=null}catch(x){if(!AU.er){AU.er=1;console.warn('aud',x)}}
   return f2.apply(this,arguments)}}
 // ---- UI: Music checkbox on the graphics screen, Audio section in Options ----
 {const st=document.createElement('style');st.textContent=`#mm .mck{display:flex;align-items:center;gap:10px;margin-top:16px;font-size:clamp(13px,1.5vw,19px);font-weight:700;letter-spacing:.07em;color:#e8f6f8;cursor:pointer;text-shadow:0 2px 14px #000}#mm .mck input{width:22px;height:22px;accent-color:var(--gn);cursor:pointer;margin:0}#op input[type=range]{accent-color:var(--gn);width:200px;vertical-align:middle;margin:0 10px}`;document.head.appendChild(st)}
 {const o=mmRender;mmRender=function(){o.apply(this,arguments);if(JM.step=='gfx'){const mo=MMD.querySelector('.mo');if(!mo)return;const lb=mkEl('label','mck'),cb=document.createElement('input');cb.type='checkbox';cb.checked=opt.mu!==false;cb.onchange=()=>{opt.mu=cb.checked;auTick()};cb.onclick=e=>e.stopPropagation();lb.onclick=e=>e.stopPropagation();lb.append(cb,document.createTextNode('Music'));mo.insertBefore(lb,mo.querySelector('.mb2'))}}}
-{const o=opBuild;opBuild=function(){o.apply(this,arguments);const c=OPD.firstChild,bk=c&&c.querySelector('.bk');if(!bk)return;
-  const h=mkEl('h4','','Audio'),r=mkEl('div','orow');const ch=mkEl('button','ch'+(opt.mu!==false?' on':''),'Music: '+(opt.mu!==false?'ON':'OFF'));ch.onclick=()=>{opt.mu=opt.mu===false;opBuild();auTick()};
-  const lab=mkEl('span','ot','Music volume'),sl=document.createElement('input');sl.type='range';sl.min=0;sl.max=100;sl.value=Math.round((opt.mv==null?.8:opt.mv)*100);const pc=mkEl('span','ot',sl.value+'%');
-  sl.oninput=()=>{opt.mv=sl.value/100;pc.textContent=sl.value+'%';auTick()};r.append(ch,lab,sl,pc);c.insertBefore(h,bk);c.insertBefore(r,bk)}}
+
 
 // ===== Controller (gamepad) layer + handheld performance =====
-var BUILD_ANDROID=true;var BUILD_NUM=53;   // pgj flips this to true for the Android build
+var BUILD_ANDROID=true;var BUILD_NUM=54;   // pgj flips this to true for the Android build
 var PADF=0,PADR=0,PADT=0,PADS=0;   // analog move inputs read by the main loop / vehicle code
-const PADAND=BUILD_ANDROID||/Android/i.test(navigator.userAgent);
+const PADAND=/Android/i.test(navigator.userAgent);
 if(opt.pls===undefined)opt.pls=1;if(opt.pas===undefined)opt.pas=true;if(opt.prm===undefined)opt.prm=true;
 const PD={on:false,gp:null,p:{},cx:innerWidth/2,cy:innerHeight/2,act:0,spr:false,sel:{d:0,combo:false},y:{t:0,wh:false,hi:-1},hold:null,kd:{},lastClick:{n:null,t:0},drag:null,bl:{},prev:null,log:null,lastMenu:true};
 function perfOn(){return opt.perf===undefined?PADAND:!!opt.perf}
@@ -7600,19 +7595,21 @@ function padCands(){const out=[],vw=innerWidth,vh=innerHeight;for(const root of 
  for(const n of root.querySelectorAll('*')){if(!padClk(n))continue;const p=n.parentElement;if(p&&p!==root&&padClk(p)&&p!==document.body)continue;const r=n.getBoundingClientRect();if(r.width<8||r.height<8)continue;const cx=r.left+r.width/2,cy=r.top+r.height/2;if(cx<0||cy<0||cx>vw||cy>vh)continue;if(n===root)continue;out.push(n)}}
  return out}
 function padNav(dx,dy){
- const cur=padHov(padFind(PD.cx,PD.cy));
- if(dx&&cur&&cur.tagName=='INPUT'&&cur.type=='range'){const st=Math.max(1,((+cur.max||100)-(+cur.min||0))/20);cur.value=Math.max(+cur.min||0,Math.min(+cur.max||100,+cur.value+dx*st));cur.dispatchEvent(new Event('input',{bubbles:true}));return}
- const pick=()=>{let best=null,bs=1e9;for(const n of padCands()){if(n===cur)continue;const r=n.getBoundingClientRect(),x=r.left+r.width/2-PD.cx,y=r.top+r.height/2-PD.cy,al=x*dx+y*dy,pe=Math.abs(x*dy)+Math.abs(y*dx);if(al<6)continue;const sc=al+pe*2.2;if(sc<bs){bs=sc;best=n}}return best};
- let n=pick();
- if(!n){const sc=padScrollable(padFind(PD.cx,PD.cy))||padScrollable(document.querySelector('#ls,#sm,#oc,.oc'));if(sc&&dy){const o=sc.scrollTop;sc.scrollTop+=dy*200;if(sc.scrollTop!=o)n=pick()}}
+ const cur=PD.nv||padHov(padFind(PD.cx,PD.cy));
+ if(dx&&cur&&cur.tagName=='INPUT'&&cur.type=='range'){const st=Math.max(1,((+cur.max||100)-(+cur.min||0))/20);cur.value=Math.max(+cur.min||0,Math.min(+cur.max||100,+cur.value+dx*st));cur.dispatchEvent(new Event('input',{bubbles:true}));PD.nv=cur;return}
+ let ox=PD.cx,oy=PD.cy;if(cur){const r=cur.getBoundingClientRect();ox=r.left+r.width/2;oy=r.top+r.height/2}
+ const pick=any=>{let best=null,bs=1e9;for(const n of padCands()){if(n===cur)continue;const r=n.getBoundingClientRect(),x=r.left+r.width/2-ox,y=r.top+r.height/2-oy,al=x*dx+y*dy,pe=Math.abs(x*dy)+Math.abs(y*dx);if(!any&&al<6)continue;const sc=any?Math.hypot(x,y):al+pe*2.2;if(sc<bs){bs=sc;best=n}}return best};
+ let n=pick(false);
+ if(!n){const sc=padScrollable(cur||padFind(PD.cx,PD.cy))||padScrollable(document.querySelector('#ls,#sm,#oc,.oc'));if(sc&&dy){const o=sc.scrollTop;sc.scrollTop+=dy*200;if(sc.scrollTop!=o)n=pick(false)}}
+ if(!n&&!cur)n=pick(true);
  if(!n)return;try{n.scrollIntoView({block:'nearest',inline:'nearest'})}catch(x){}
- const r=n.getBoundingClientRect();PD.cx=Math.max(2,Math.min(innerWidth-2,r.left+r.width/2));PD.cy=Math.max(2,Math.min(innerHeight-2,r.top+r.height/2))}
+ PD.nv=n;const r=n.getBoundingClientRect();PD.cx=Math.max(2,Math.min(innerWidth-2,r.left+r.width/2));PD.cy=Math.max(2,Math.min(innerHeight-2,r.top+r.height/2))}
 // tab groups: primary = Sandbox/Open World tabs or the spawn-menu categories; secondary = game-mode list
 function padTabGroup(which){const l=[];const t=LSD&&LSD.style.display!='none'&&LSD.querySelector('.lstabs');if(t)l.push(t);else if(sm.style.display=='flex'){const n=$('sn');if(n)l.push(n)}
  if(which==1){const m=LSD&&LSD.style.display!='none'&&LSD.querySelector('.mb');if(m&&m.parentElement)return m.parentElement;return null}
  return l[0]||null}
 function padTab(dir,which){const g=padTabGroup(which);if(!g)return false;const b=[...g.children].filter(x=>/^(BUTTON|DIV)$/.test(x.tagName)&&x.offsetParent!==null);if(b.length<2)return false;let i=b.findIndex(x=>/(^| )on( |$)/.test(x.className));if(i<0)i=0;const j=(i+dir+b.length)%b.length;b[j].click();return true}
-function padClick(x,y){const e=padFind(x,y);if(!e)return;const now=performance.now();
+function padClick(x,y,el){const e=el||padFind(x,y);if(!e)return;const now=performance.now();
  if(e.tagName=='INPUT'&&e.type=='range'){PD.drag=e;padDrag(x);return}
  for(const t of['mousedown','mouseup'])e.dispatchEvent(new MouseEvent(t,{bubbles:true,cancelable:true,clientX:x,clientY:y,button:0}));
  e.click();if(PD.lastClick.n===e&&now-PD.lastClick.t<450)e.dispatchEvent(new MouseEvent('dblclick',{bubbles:true,cancelable:true,clientX:x,clientY:y,button:0}));PD.lastClick={n:e,t:now}}
@@ -7634,18 +7631,35 @@ function padBtn(n,dn){
  }}
 // ---- aim assist: slows the crosshair on a target and, while aiming or firing, pulls it onto the chest ----
 function padWrap(a){while(a>Math.PI)a-=Math.PI*2;while(a<-Math.PI)a+=Math.PI*2;return a}
+function isAllyE(e){return e.beh=='friend'||e.mode==1||(GM.on&&GM.tm&&e.team!=null&&e.team===P.team)}
+const _padCh=new T.Vector3();
+// chest of an NPC, from its skeleton, so it works standing, lying, crouched or doubled over
+function padChest(e,o){const q=e.q;if(!q||!q[1]||!q[2])return o.set(e.root.x,(e.gy||0)+1.15,e.root.z);o.lerpVectors(q[1],q[2],.4);const s=e.s_||1;if(s!=1){o.x=e.root.x+(o.x-e.root.x)*s;o.z=e.root.z+(o.z-e.root.z)*s;o.y*=s}return o}
 function padTarget(){const cx=cam.position.x,cy=cam.position.y,cz=cam.position.z;let best=null,bs=1e9;
- for(const e of E){if(e.hp<=0||!e.root)continue;const tx=e.root.x-cx,tz=e.root.z-cz,dd=Math.hypot(tx,tz);if(dd>50||dd<1.2)continue;
-  let ty=(e.root.y>0.5?e.root.y+.3:(e.gy||0)+1.25)-cy;if(ty>3||ty<-4)ty=(e.gy||0)+1.25-cy;
-  const yT=Math.atan2(-tx,-tz),pT=Math.atan2(ty,dd),ye=padWrap(yT-P.yaw),pe=pT-P.pitch,cone=Math.min(.3,.12+1.8/dd),ang=Math.hypot(ye,pe);
-  if(ang<cone&&ang<bs){bs=ang;best={ye,pe,ang,cone,dd,e}}}
+ for(const e of E){if(e.hp<=0||!e.root||isAllyE(e)||e.ride||e.held)continue;if(Math.abs(e.root.x-cx)>52||Math.abs(e.root.z-cz)>52)continue;
+  const c=padChest(e,_padCh),tx=c.x-cx,tz=c.z-cz,dd=Math.hypot(tx,tz);if(dd>50||dd<1.2)continue;
+  const ty=c.y-cy,yT=Math.atan2(-tx,-tz),pT=Math.atan2(ty,dd),ye=padWrap(yT-P.yaw),pe=pT-P.pitch,cone=Math.min(.3,.12+1.8/dd),ang=Math.hypot(ye,pe);
+  if(ang<cone&&ang<bs&&clearLine(cx,cy,cz,c.x,c.y,c.z)){bs=ang;best={ye,pe,ang,cone,dd,e,yT,pT}}}
  return best}
 function padAssistSlow(t){const k=(opt.pasl==null?.7:opt.pasl);if(!t)return 1;return 1-.7*k*(1-Math.min(1,t.ang/t.cone)*.5)}
-function padAssist(dt,aim,fireBtn,stick){const t=padTarget();PD.asT=t;if(!t)return;const k=(opt.pasl==null?.7:opt.pasl);
- // pull: strong while aiming down sights, medium while firing, light otherwise (only while the stick is also moving)
- let pull=aim?1:(fireBtn?.6:(stick?.3:0));if(!pull)return;
- const rate=Math.min(1,dt*(aim?9:6)*k*pull+0),f=rate*(1-Math.min(1,t.ang/t.cone)*.35);
+// slows the crosshair over a target, follows it while it moves and, aiming or firing, settles the crosshair on its chest.
+// A deflection of the stick weakens the pull, so small stick nudges still move the aim up to the head or down to the body.
+function padAssist(dt,aim,fireBtn,stick){const t=padTarget(),pv=PD.asT;PD.asT=t;if(!t){PD.asE=null;return}const k=(opt.pasl==null?.7:opt.pasl);
+ const same=PD.asE===t.e&&pv;PD.asE=t.e;
+ if(same&&(aim||fireBtn||stick>.05)){P.yaw+=padWrap(t.yT-pv.yT)*.9*k;P.pitch=cl(P.pitch+(t.pT-pv.pT)*.9*k,-1.5,1.5)}
+ let pull=aim?1:(fireBtn?.7:(stick>.05?.35:0));if(!pull)return;
+ pull*=1-.7*Math.min(1,stick*1.5);
+ const rate=Math.min(1,dt*(aim?10:7)*k*pull),f=rate*(1-Math.min(1,t.ang/t.cone)*.3);
  P.yaw+=t.ye*f;P.pitch=cl(P.pitch+t.pe*f,-1.5,1.5)}
+// Start always closes whatever menu is up: options, level select, spawn menu, pause menu, or the tap-to-play overlay
+function padDismiss(){
+ if(PD.testOn){padTestClose();return}
+ if(OPD.style.display=='flex'){const from=JM.opRet;opClose();if(from=='pm'&&paused&&!smv())pKt('Enter');return}
+ if(smv()){menuClose();return}
+ if(LSO){pKt('Escape');if(paused&&!LSO&&$('pm').style.display!='none'&&OPD.style.display!='flex')pKt('Enter');return}
+ if(paused){pKt('Enter');if(paused)pKt('Escape');return}
+ const ov=$('ov');if(!playing&&ov&&ov.style.display!='none'){ov.click();return}
+ if(!playing)pKt('Escape')}
 function padStep(){
  const g=padGet();PD.gp=g;const now=performance.now();
  if(g){const had=PD.on;PD.on=true;if(!had){PD.act=now}}else{if(PD.on)padReleaseAll();PD.on=false;PC.style.display='none';padTestDraw(null);return}
@@ -7658,21 +7672,24 @@ function padStep(){
  const dt=PD.fdt||Math.min(.05,(now-(PD.lt||now))/1000);PD.lt=now;
  const menu=padMenuMode();
  if(menu){ // ---------------- cursor mode ----------------
-  if(!PD.lastMenu){padReleaseAll();PD.cx=innerWidth/2;PD.cy=innerHeight/2;for(const k of['mA','mB','mS','mSel','mU','mD','mL','mR','mL1','mR1','mL2','mR2'])PD.bl[k]=1}PD.lastMenu=true;
+  if(!PD.lastMenu){padReleaseAll();PD.cx=innerWidth/2;PD.cy=innerHeight/2;for(const k of['mA','mB','mS','mSel','mU','mD','mL','mR','mL1','mR1','mL2','mR2','cs'])PD.bl[k]=1}PD.lastMenu=true;
   PTS.style.display=PD.testOn?'block':'none';
-  const sp=820*dt;PD.cx=Math.max(0,Math.min(innerWidth-2,PD.cx+L[0]*Math.abs(L[0])*sp+((RT?1:0)-(LF?1:0))*0));PD.cy=Math.max(0,Math.min(innerHeight-2,PD.cy+L[1]*Math.abs(L[1])*sp));
-  PC.style.left=PD.cx+'px';PC.style.top=PD.cy+'px';PC.style.display='block';
-  const e=padFind(PD.cx,PD.cy);document.querySelectorAll('.padhov').forEach(n=>n.classList.remove('padhov'));const h=e&&padHov(e);if(h)h.classList.add('padhov');
+  const sp=820*dt,lm=Math.hypot(L[0],L[1]);
+  if(PD.nv&&(lm>.3||!PD.nv.isConnected||!PD.nv.getClientRects().length))PD.nv=null;
+  let e=null;document.querySelectorAll('.padhov').forEach(n=>n.classList.remove('padhov'));
+  if(PD.nv){PC.style.display='none';PD.nv.classList.add('padhov');e=PD.nv}
+  else{PD.cx=Math.max(0,Math.min(innerWidth-2,PD.cx+L[0]*Math.abs(L[0])*sp));PD.cy=Math.max(0,Math.min(innerHeight-2,PD.cy+L[1]*Math.abs(L[1])*sp));
+   PC.style.left=PD.cx+'px';PC.style.top=PD.cy+'px';PC.style.display='block';e=padFind(PD.cx,PD.cy);const h=e&&padHov(e);if(h)h.classList.add('padhov')}
   if(Math.abs(R[1])>0&&e){const sc=padScrollable(e);if(sc)sc.scrollTop+=R[1]*700*dt}
   if(Math.abs(R[0])>0&&e){const sc=padScrollable(e);if(sc)sc.scrollLeft+=R[0]*700*dt}
   // d-pad nudges the cursor to the next/previous clickable item
   if(PD.drag){if(A)padDrag(PD.cx);else PD.drag=null}
   if(padEdge('mU',UP)==1)padNav(0,-1);if(padEdge('mD',DN)==1)padNav(0,1);if(padEdge('mL',LF)==1)padNav(-1,0);if(padEdge('mR',RT)==1)padNav(1,0);
   if(padEdge('mL1',L1)==1)padTab(-1,0);if(padEdge('mR1',R1)==1)padTab(1,0);if(padEdge('mL2',L2)==1)padTab(-1,1);if(padEdge('mR2',R2)==1)padTab(1,1);
-  if(padEdge('mA',A)==1){if(PD.testOn){}padClick(PD.cx,PD.cy);if(!playing&&!paused&&!LSO&&MMD.style.display!='block'){const ov=$('ov');if(ov&&ov.style.display!='none')ov.click()}}
+  if(padEdge('mA',A)==1){if(PD.nv){const r=PD.nv.getBoundingClientRect();padClick(r.left+r.width/2,r.top+r.height/2,PD.nv)}else padClick(PD.cx,PD.cy);if(!playing&&!paused&&!LSO&&MMD.style.display!='block'){const ov=$('ov');if(ov&&ov.style.display!='none')ov.click()}}
   if(padEdge('mB',B)==1){if(PD.testOn)padTestClose();else if(OPD.style.display=='flex'||(MMD.style.display=='block'&&JM.step=='gfx'))pKt('Escape');else if(LSO){pKt('Escape')}else if(paused)pKt('Enter')}
-  if(padEdge('mS',STA)==1){if(PD.testOn)padTestClose();else if(paused&&!smv())pKt('Enter');else if(paused&&smv())menuClose();else if(!playing&&!paused&&!LSO&&MMD.style.display!='block'){const ov=$('ov');if(ov&&ov.style.display!='none')ov.click()}}
-  if(padEdge('mSel',SEL)==1){if(paused&&smv())menuClose()}
+  if(padEdge('mS',STA)==1)padDismiss();
+  if(padEdge('mSel',SEL)==1){if(smv())menuClose()}
   return}
  // ---------------- in-game ----------------
  if(PD.lastMenu){PD.lastMenu=false;PC.style.display='none';document.querySelectorAll('.padhov').forEach(n=>n.classList.remove('padhov'));padReleaseAll();for(const k of['A','B','X','Y','L1','R1','R3','L2','R2','L3','St','Sel','UP','RT','LF','DN','SU','SR','cu','cd','cdu','cdd','ca','cb'])PD.bl[k]=1;PD.sel.d=0}
@@ -7681,7 +7698,7 @@ function padStep(){
  if(ctx){PADF=PADR=PADT=PADS=0;
   if(padEdge('cu',L[1]<-.6)==1)pKt('KeyW');if(padEdge('cd',L[1]>.6)==1)pKt('KeyS');
   if(padEdge('cdu',UP)==1)pKt('KeyW');if(padEdge('cdd',DN)==1)pKt('KeyS');
-  if(padEdge('ca',A)==1)pKt('KeyE');if(padEdge('cb',B)==1)pKt('Escape');return}
+  if(padEdge('ca',A)==1)pKt('KeyE');if(padEdge('cb',B)==1||padEdge('cs',STA)==1)pKt('Escape');return}
  // movement: analog values for speed + digital mirrors for the game's key checks
  const pwOn=!veh&&(PW.wh||PW.xd>0),wOn=PD.y.wh;   // a wheel is open: left stick picks, player stands still
  const Lm=(pwOn||wOn)?[0,0]:L;
@@ -7695,7 +7712,7 @@ function padStep(){
   if(R[0]||R[1]){const m=Math.hypot(R[0],R[1]),cv=Math.pow(m,1.55)/m;let kx=R[0]*cv,ky=R[1]*cv,sc=1100*dt*(opt.pls||1);
    if(opt.pas!==false&&!veh&&!pd&&playing)sc*=padAssistSlow(PD.asT);
    pMm(kx*sc,ky*sc*(opt.pinv?-1:1))}
-  if(opt.pas!==false&&!veh&&!pd&&playing&&!P.out)padAssist(dt,!!keys.RMB||P.ads>.3,R2,Math.hypot(R[0],R[1])>.05)}
+  if(opt.pas!==false&&!veh&&!pd&&playing&&!P.out)padAssist(dt,!!keys.RMB||P.ads>.3,R2,Math.hypot(R[0],R[1]))}
  // buttons
  const ed=(k,v)=>padEdge(k,v);
  const eR2=ed('R2',R2);if(eR2==1)padBtn('R2',true);if(eR2==-1)padBtn('R2',false);
@@ -7704,7 +7721,15 @@ function padStep(){
  if(ed('X',X)==1)padBtn('X',true);
  const eL2=ed('L2',L2);if(eL2==1)padBtn('L2',true);if(eL2==-1)padBtn('L2',false);
  const eL1=ed('L1',L1);if(eL1==1)padBtn('L1',true);if(eL1==-1)padBtn('L1',false);
- const eR1=ed('R1',R1);if(eR1==1)padBtn('R1',true);if(eR1==-1)padBtn('R1',false);
+ const eR1=ed('R1',R1);
+ if(tpOn&&!veh){   // teleport aim (L1 held): R1 tap = lock onto the nearest enemy, R1 hold = rotate the red arrow (like Shift)
+  if(eR1==1){PD.r1t=now;PD.r1h=0}
+  if(R1&&PD.r1t&&!PD.r1h&&now-PD.r1t>200){PD.r1h=1;pKd('ShiftLeft')}
+  if(eR1==-1){if(PD.r1h){pKu('ShiftLeft');PD.r1h=0}else if(PD.r1t){PD.tlk=!PD.tlk;note(PD.tlk?'Teleport lock: you will face the nearest enemy':'Teleport lock off')}PD.r1t=0}
+ }else{
+  if(eR1==1){PD.r1g=1;padBtn('R1',true)}
+  if(eR1==-1){if(PD.r1h){pKu('ShiftLeft');PD.r1h=0}PD.r1t=0;if(PD.r1g){PD.r1g=0;padBtn('R1',false)}}
+ }
  // L3 + R3 together = slow motion (same as T, pressed or held). L3 alone = sprint latch (on release), R3 alone = power wheel
  const eL3=ed('L3',L3),eR3=ed('R3',R3);
  if(eR3==1){if(L3&&!veh){PD.tc=1;PD.l3c=PD.r3c=1;pKd('KeyT')}else padBtn('R3',true)}
@@ -7737,15 +7762,12 @@ function padStep(){
  if(PD.y.wh&&!Y){PD.y.wh=false;PWH.style.display='none'}
 }
 // ---- Options: Controller section ----
-{const o=opBuild;opBuild=function(){o.apply(this,arguments);const c=OPD.firstChild,bk=c&&c.querySelector('.bk');if(!bk)return;
-  const h=mkEl('h4','','Controller'),r=mkEl('div','orow');
-  const chip=(t,k,def)=>{const on=k=='perf'?perfOn():(opt[k]===undefined?def:!!opt[k]);const b=mkEl('button','ch'+(on?' on':''),t+': '+(on?'ON':'OFF'));b.onclick=()=>{opt[k]=!on;if(k=='perf')padApplyPx();opBuild()};return b};
-  r.append(chip('Aim assist','pas',true),chip('Rumble','prm',true),chip('Invert look Y','pinv',false),chip('Swap A/B and X/Y','psw',false),chip('Handheld performance','perf',false));
-  const r2=mkEl('div','orow'),lab=mkEl('span','ot','Look speed'),sl=document.createElement('input');sl.type='range';sl.min=30;sl.max=250;sl.value=Math.round((opt.pls||1)*100);const pc=mkEl('span','ot',sl.value+'%');sl.oninput=()=>{opt.pls=sl.value/100;pc.textContent=sl.value+'%'};
-  const tb=mkEl('button','ch','Controller test / button map');tb.onclick=()=>padTestOpen();const lab3=mkEl('span','ot','Aim assist strength'),s3=document.createElement('input');s3.type='range';s3.min=0;s3.max=100;s3.value=Math.round((opt.pasl==null?.7:opt.pasl)*100);const p3=mkEl('span','ot',s3.value+'%');s3.oninput=()=>{opt.pasl=s3.value/100;p3.textContent=s3.value+'%'};const r3=mkEl('div','orow');r3.append(lab3,s3,p3);r2.append(lab,sl,pc,tb);
-  c.insertBefore(h,bk);c.insertBefore(r,bk);c.insertBefore(r3,bk);c.insertBefore(r2,bk)}}
+// teleport lock (L1 held, R1 tapped): face the nearest enemy after teleporting
+{const o=tpEnd;tpEnd=function(){if(tpOn&&PD.tlk){try{let b=null,bd=1e9;for(const e of tpEnemies()){if(e.hp<=0||!e.root)continue;const d=Math.hypot(e.root.x-tp.p.x,e.root.z-tp.p.z);if(d>1.2&&d<90&&d<bd){bd=d;b=e}}if(b){tp.lk=b;tp.adj=true;tp.yaw=Math.atan2(-(b.root.x-tp.p.x),-(b.root.z-tp.p.z))}}catch(x){}}PD.tlk=false;return o.apply(this,arguments)}}
+// Level Select keeps its scroll position when a setting is changed
+{const o=lsRender;lsRender=function(){const a=LSD.scrollTop,l0=LSD.querySelector('.lsL'),r0=LSD.querySelector('.lsR'),b=l0?l0.scrollTop:0,c=r0?r0.scrollTop:0;const ret=o.apply(this,arguments);LSD.scrollTop=a;const l1=LSD.querySelector('.lsL'),r1=LSD.querySelector('.lsR');if(l1)l1.scrollTop=b;if(r1)r1.scrollTop=c;return ret}}
 // ---- pause menu legend (also shown on handhelds) ----
-{const o=pmBuild;pmBuild=function(){o.apply(this,arguments);if(!(PD.on||PADAND))return;const p_=$('pm'),l=document.createElement('div');l.id='padLeg';l.innerHTML='<b>L stick</b> move · <b>R stick</b> look · <b>R2</b> fire · <b>L2</b> aim · <b>A</b> jump · <b>B</b> crouch · <b>X</b> reload · <b>Y</b> previous weapon (hold: weapon wheel, pick with L stick) · <b>L1</b> use power · <b>R1</b> grenade · <b>R3</b> power wheel (hold, pick with L stick) · <b>L3</b> sprint · <b>L3+R3</b> slow motion · <b>D-pad ↑</b> interact · <b>→</b> spawn · <b>←</b> reset (hold) · <b>↓</b> kill (hold) · <b>Select</b> spawn menu (Select+↑ noclip, Select+→ undo spawn) · <b>Start</b> pause · <b>Select+Start</b> NPC reasoning. Menus: D-pad moves between buttons, L1/R1 switch tabs, L2/R2 the second tab row. Driving: R2 gas, L2 brake, A handbrake, Y camera, L1 horn, ↑ exit.';p_.append(l)}}
+{const o=pmBuild;pmBuild=function(){o.apply(this,arguments);if(!(PD.on||PADAND))return;const p_=$('pm'),l=document.createElement('div');l.id='padLeg';l.innerHTML='<b>L stick</b> move · <b>R stick</b> look · <b>R2</b> fire · <b>L2</b> aim · <b>A</b> jump · <b>B</b> crouch · <b>X</b> reload · <b>Y</b> previous weapon (hold: weapon wheel, pick with L stick) · <b>L1</b> use power (while teleport-aiming: <b>R1</b> hold rotates the arrow, <b>R1</b> tap locks on the nearest enemy) · <b>R1</b> grenade · <b>R3</b> power wheel (hold, pick with L stick) · <b>L3</b> sprint · <b>L3+R3</b> slow motion · <b>D-pad ↑</b> interact · <b>→</b> spawn · <b>←</b> reset (hold) · <b>↓</b> kill (hold) · <b>Select</b> spawn menu (Select+↑ noclip, Select+→ undo spawn) · <b>Start</b> pause (in any menu: close it) · <b>Select+Start</b> NPC reasoning. Menus: D-pad moves between buttons, L1/R1 switch tabs, L2/R2 the second tab row. Driving: R2 gas, L2 brake, A handbrake, Y camera, L1 horn, ↑ exit.';p_.append(l)}}
 // ---- driving tip, version label ----
 // ---- audio unlock hint: a real tap is needed once on Android ----
 setInterval(()=>{try{const ua=navigator.userActivation;PTP.style.display=(PADAND&&ua&&!ua.hasBeenActive)?'block':'none'}catch(x){}},600);
@@ -7754,6 +7776,92 @@ addEventListener('blur',()=>{try{padReleaseAll()}catch(x){}});
 (function L(){requestAnimationFrame(L);try{padStep()}catch(x){if(!PD.er){PD.er=1;console.warn('pad',x)}}})();
 // handheld performance mode applies once at start
 if(perfOn()){try{padApplyPx()}catch(x){}}
+
+// ===== V2 (0.2): Android geometry/debris, saved options + presets, compass filters, silhouettes, wall jump, difficulty =====
+var GEOSOFT=PADAND;   // on Android bullets no longer break walls/roofs/towers (explosions still do); props still break
+// ---- options are remembered between launches ----
+const OPK='jmod.opt1';let _optFirst=true,_optLast='';
+try{const s_=localStorage.getItem(OPK);if(s_){const o_=JSON.parse(s_);delete o_.inv;delete o_.nr;delete o_.ia;Object.assign(opt,o_);_optFirst=false}}catch(x){}
+if(_optFirst){opt.df=0;if(PADAND){Object.assign(opt,{hb:false,dn:false,bl:0,at:false,pm:true,perf:true,pmPrev:{hb:true,dn:true,bl:1,at:true,gfx:0}});try{if(localStorage.getItem('fps.gfx')===null)localStorage.setItem('fps.gfx','0')}catch(x){}}}
+setInterval(()=>{try{const o={...opt};delete o.inv;delete o.nr;delete o.ia;const j=JSON.stringify(o);if(j!==_optLast){_optLast=j;localStorage.setItem(OPK,j)}}catch(x){}},1200);
+// Performance mode: one switch for the light settings (basic graphics, bars/indicators/blood off, hold-to-aim, capped pixel ratio)
+function pmSet(on){
+ if(on){opt.pmPrev={hb:opt.hb,dn:opt.dn,bl:opt.bl,at:opt.at,gfx:HQ?1:0};Object.assign(opt,{hb:false,dn:false,bl:0,at:false,pm:true,perf:true});if(HQ)gfxPick(false)}
+ else{const p=opt.pmPrev||{hb:true,dn:true,bl:1,at:true,gfx:0};Object.assign(opt,{hb:p.hb,dn:p.dn,bl:p.bl,at:p.at,pm:false,perf:false});if(p.gfx&&!HQ)gfxPick(true)}
+ try{padApplyPx()}catch(x){}}
+// ---- basic graphics: broken pieces disappear after 5 s ----
+{const o=spawnFrag;spawnFrag=function(){const b=o.apply(this,arguments);if(b&&b.fr)b.born=tm;return b}}
+{const o=updBodies;updBodies=function(dt){o.apply(this,arguments);if(HQ||!BODIES.length)return;for(const b of BODIES){if(!b.fr||b.dead||b.born==null)continue;const a=tm-b.born;if(a>5)removeBody(b);else if(a>4.4)b.g.scale.setScalar(Math.max(.05,(5-a)/.6))}}}
+// ---- compass: choose whether enemies and allies show (game modes other than Open World) ----
+{const o=gmMarks;gmMarks=function(){let a=o.apply(this,arguments);if(!GM.on)return a;const al=opt.cpa!==false,en=opt.cpe!==false;
+  a=a.filter(m=>m.k!='dot'||(m.c=='#6fff8a'?al:en));
+  if(GM.mode!='wv'){const bots=new Set(GM.bots||[]);for(const e of E){if(e.hp<=0)continue;if(isAllyE(e)){if(al&&!(GM.tm&&e.team===P.team))a.push({x:e.root.x,z:e.root.z,c:'#6fff8a',k:'dot'})}else if(en&&bots.has(e)&&(!GM.tm||e.team!==P.team))a.push({x:e.root.x,z:e.root.z,c:'#ff5a4a',k:'dot'})}}
+  return a}}
+// ---- silhouettes around bots (red enemies, green allies); hidden by walls, gone on death ----
+const SILR=new T.MeshBasicMaterial({color:0xff2a2a,side:T.BackSide,toneMapped:false,depthWrite:false}),SILG=new T.MeshBasicMaterial({color:0x30ff5a,side:T.BackSide,toneMapped:false,depthWrite:false});let _silOn=false;
+function silSet(e,on,ally){
+ if(!on){if(e.sil){for(const q of e.sil)e.g.remove(q[1]);e.sil=null}return}
+ if(!e.sil){e.sil=[];const add=(src,sp)=>{const b=new T.Mesh(src.geometry,ally?SILG:SILR);b.frustumCulled=false;e.g.add(b);e.sil.push([src,b,sp])};(e.cy||[]).forEach(m=>{if(m)add(m,0)});(e.sp||[]).forEach(m=>{if(m)add(m,1)});e.silA=ally}
+ else if(e.silA!==ally){for(const q of e.sil)q[1].material=ally?SILG:SILR;e.silA=ally}
+ for(const[s,b,sp]of e.sil){b.visible=s.visible!==false;b.position.copy(s.position);b.quaternion.copy(s.quaternion);if(sp)b.scale.copy(s.scale).multiplyScalar(1.13).addScalar(.012);else b.scale.set(s.scale.x*1.16+.014,s.scale.y*1.02,s.scale.z*1.16+.014)}}
+function silWho(e){return e.hp>0&&(e.fight||e.beh=='enemy'||isAllyE(e))&&e.beh!='civilian'&&e.beh!='paramedic'}
+// ---- wall jump: press jump in the air next to a wall to kick off it ----
+const WJ={t:0,x:0,z:0,cd:0};
+function wjProbe(){const px=P.pos.x,pz=P.pos.z,jy=P.jy||0;let best=null,bd=.64;
+ for(const c of COL){if(c.sa||c.h<=jy+.9)continue;const dx=px-c.x,dz=pz-c.z,qx=Math.max(-c.hw,Math.min(c.hw,dx)),qz=Math.max(-c.hd,Math.min(c.hd,dz)),ox=dx-qx,oz=dz-qz,d=Math.hypot(ox,oz);if(d<bd&&d>1e-4){bd=d;best={x:ox/d,z:oz/d}}}
+ return best}
+addEventListener('keydown',e=>{if(e.code!=='Space'||e.repeat||!playing||paused||pd||dash||nc||P.out||WSW)return;if(typeof VEH!=='undefined'&&VEH.on)return;
+ if((P.jy||0)<=(P.fh||0)+.05||WJ.cd>0)return;const n=wjProbe();if(!n)return;
+ WJ.t=.32;WJ.x=n.x*7.5;WJ.z=n.z*7.5;WJ.cd=.3;P.jv=SMA()?14:6.4;P.sj=1;P.kick+=.03;
+ try{emit(V(P.pos.x-n.x*.4,(P.jy||0)+1,P.pos.z-n.z*.4),V(n.x,.3,n.z),10,[.75,.72,.68],2.2,.5,.2);sfx(300,.1,.3);sfx(140,.14,.25,0)}catch(x){}
+ try{padRumble(80,.4,.6)}catch(x){}},true);
+{const f0=iFrame;iFrame=function(r){f0.apply(this,arguments);try{
+  const dt=Math.min(.05,r||0);if(WJ.cd>0)WJ.cd-=dt;
+  if(WJ.t>0&&playing&&!paused&&!pd){WJ.t-=dt;const k=Math.max(0,WJ.t/.32);P.pos.x+=WJ.x*k*dt;P.pos.z+=WJ.z*k*dt}
+  if(opt.sil){_silOn=true;for(const e of E)silSet(e,silWho(e),isAllyE(e))}else if(_silOn){_silOn=false;for(const e of E)silSet(e,false)}
+ }catch(x){if(!iFrame.er){iFrame.er=1;console.warn('v2',x)}}}}
+// ---- difficulty: the old default is the new Easy; each step up is far sharper; Brutal is relentless. (Bot health multipliers are unchanged.) ----
+{const hp=[1,1,2,2,2.5];
+ const T_=[
+  {n:'Easy',   spr:.2,  dmg:1.55,cd:.45,tn:2.8,cv:1.9,dg:1,mv:1.28,aim:.92, rt:.22,hd:1.4,ld:.35,a:.08, pa:.9, lo:.8, hi:1.5},
+  {n:'Normal', spr:.13, dmg:1.7, cd:.35,tn:3.8,cv:2.5,dg:1,mv:1.36,aim:.945,rt:.15,hd:2,  ld:.7, a:.05, pa:.7, lo:.5, hi:1.0},
+  {n:'Hard',   spr:.07, dmg:1.9, cd:.25,tn:5.2,cv:3.2,dg:1,mv:1.46,aim:.965,rt:.09,hd:2.6,ld:.95,a:.03, pa:.5, lo:.32,hi:.65},
+  {n:'Expert', spr:.035,dmg:2.1, cd:.18,tn:7,  cv:3.9,dg:1,mv:1.56,aim:.98, rt:.05,hd:3.1,ld:1.1,a:.016,pa:.35,lo:.2, hi:.42},
+  {n:'Brutal', spr:.012,dmg:2.4, cd:.11,tn:10, cv:4.6,dg:1,mv:1.7, aim:.99, rt:.02,hd:3.7,ld:1.3,a:.006,pa:.2, lo:.08,hi:.2}];
+ DF.length=0;T_.forEach((d,i)=>{d.hp=hp[i];DF.push(d)});
+ DFD.length=0;DFD.push('Bots hit you sometimes, react at an ordinary pace and take cover now and then.',
+  'Noticeably sharper: they lead their shots, use cover and crouching, and their bullets hit harder.',
+  'Accurate and quick to turn. They flank, pin you from cover and rarely stand in the open.',
+  'Very accurate, near-instant reactions and tight bursts. They hunt you and punish every mistake.',
+  'Relentless. Near-perfect aim, no hesitation, constant flanking and hiding, and every shot counts. Stay behind cover and use your powers.')}
+
+// ===== One settings list shared by Options (main/pause menu) and the Settings tab of the spawn menu =====
+function stgRender(host,mode,rebuild){
+ const sm_=mode=='sm';
+ const sec=(t,note)=>{host.append(mkEl('h4',sm_?0:'',t));const r=mkEl('div',sm_?'gr':'orow');host.append(r);if(note)host.append(mkEl('div',sm_?'txt':'ot',sm_?'<small>'+note+'</small>':note));return r};
+ const chip=(r,t,f,on)=>{const b=mkEl('button',(sm_?'bt':'ch')+(on?' on':''),t);b.onclick=()=>{f();rebuild()};r.append(b);return b};
+ const tg=(r,t,k,def)=>{const on=opt[k]===undefined?def:!!opt[k];chip(r,t+': '+(on?'ON':'OFF'),()=>{opt[k]=!on},on)};
+ const slider=(r,lab,min,max,val,fn)=>{const l=mkEl('span','ot',lab),sl=document.createElement('input');sl.type='range';sl.min=min;sl.max=max;sl.value=val;const pc=mkEl('span','ot',sl.value+'%');sl.oninput=()=>{pc.textContent=sl.value+'%';fn(+sl.value)};if(sm_){const w=mkEl('div');w.style.cssText='display:flex;align-items:center;gap:8px;margin:4px 0;flex-wrap:wrap;width:100%';w.append(l,sl,pc);r.append(w)}else r.append(l,sl,pc)};
+ let r=sec('Gameplay');
+ [['Enemy health bars','hb',true],['Damage indicators','dn',true],['Friendly fire (team modes)','ff',false],['Crouch toggle (off: hold C)','ct',false],['Aim toggle (off: hold right mouse)','at',true],['Ambient level sounds','am',true]].forEach(([t,k,d])=>tg(r,t,k,d));
+ r=sec('Compass and outlines','Compass: show enemies and/or allies as dots (game modes other than Open World). Outlines: a thin red outline around enemy bots and green around allies; walls hide them.');
+ tg(r,'Compass: enemies','cpe',true);tg(r,'Compass: allies','cpa',true);tg(r,'Bot outlines','sil',false);
+ r=sec('Graphics','High Quality: detailed faces and weapons, bloom and HDR lighting, 3D tracers, shell casings, impact decals and blood droplets. Needs a decent GPU. Performance mode turns on the light settings (basic graphics, health bars, damage indicators and blood off, hold-to-aim) and turns them back when you switch it off.');
+ [['Basic Graphics',0],['High Quality',1]].forEach(([t,v])=>chip(r,t,()=>gfxPick(!!v),!!v==HQ));
+ chip(r,'Performance mode: '+(opt.pm?'ON':'OFF'),()=>pmSet(!opt.pm),!!opt.pm);
+ r=sec('Blood','Extra: more blood effects, and splatters on floors and walls for 10 seconds.');['Off','Normal','Extra'].forEach((t,i)=>chip(r,t,()=>{opt.bl=i},opt.bl==i));
+ r=sec('NPC difficulty',DFD[opt.df]);DF.forEach((d,i)=>chip(r,d.n,()=>{opt.df=i},opt.df==i));
+ r=sec('NPC resilience',RSLD[opt.rs||0]);RSL.forEach((t,i)=>chip(r,t,()=>{opt.rs=i},(opt.rs||0)==i));
+ r=sec('Audio');chip(r,'Music: '+(opt.mu!==false?'ON':'OFF'),()=>{opt.mu=opt.mu===false;try{auTick()}catch(x){}},opt.mu!==false);
+ slider(r,'Music volume',0,100,Math.round((opt.mv==null?.8:opt.mv)*100),v=>{opt.mv=v/100;try{auTick()}catch(x){}});
+ if(PD.on||PADAND){
+  r=sec('Controller');tg(r,'Aim assist','pas',true);tg(r,'Rumble','prm',true);tg(r,'Invert look Y','pinv',false);tg(r,'Swap A/B and X/Y','psw',false);
+  slider(r,'Aim assist strength',0,100,Math.round((opt.pasl==null?.7:opt.pasl)*100),v=>{opt.pasl=v/100});
+  slider(r,'Look speed',30,250,Math.round((opt.pls||1)*100),v=>{opt.pls=v/100});
+  const tb=mkEl('button',sm_?'bt':'ch','Controller test / button map');tb.onclick=()=>padTestOpen();r.append(tb)}
+ r=sec('Debug');[['Player invincibility','inv'],['No reload','nr'],['Infinite ammo','ia']].forEach(([t,k])=>tg(r,t,k,false))}
+opBuild=function(){OPD.innerHTML='';const c=mkEl('div','oc'),h=mkEl('div','oh');const im=new Image();im.src=JM.logo;h.append(im,mkEl('h2','','SETTINGS'));c.append(h);
+ stgRender(c,'op',opBuild);const bk=mkEl('button','bk','BACK');bk.onclick=opClose;c.append(bk);OPD.append(c)};
 
 
 function loop(now){requestAnimationFrame(loop);const rdt=Math.min((now-last)/1000,.05),dt=rdt*TS*(paused||tpFrozen()?0:PW.wh?.1:1),wdt=(PW.act===1||tpFrozen())?0:dt;WDT=wdt;last=now;tm+=wdt;dashStep(paused?0:rdt);ws.forEach(s=>s.r=999);ws[5].a=3;
