@@ -197,7 +197,7 @@ function pose(e){if(e.hp<=0&&e.dtg){const v=e.dv,s=v?(x=>x*x*(3-2*x))(cl(e.dT/v.
   e.tg[8].set(e.com.x+nx*.5+nz*.12,.06,e.com.z+nz*.5-nx*.12);e.tg[9].set(e.com.x+nx*.5-nz*.12,.06,e.com.z+nz*.5+nx*.12)}}
 function stepE(e,h){
  e.t+=h;e.flinch=Math.max(0,e.flinch-h);e.gT-=h;e.down-=h;e.spasm-=h;e.rcT-=h;e.capT-=h;e.blast-=h;e.heldT-=h;e.thrown-=h;e.hTm-=h;if(e.bld>0)bleed(e,h);if(e.gT<=0&&e.flinch<=0)e.wk-=h;if(e.hp<=0){e.dT+=h;if(e.frz){if(e.blast>0||e.thrown>0||e.hTm>0||e.heldT>0)e.frz=0;else return}if(e.dT>6)e.wrT=0;if(e.dT>1.6&&e.hTm<=0){let mxv=0;for(let i=0;i<16;i++){const a_=e.q[i],b_=e.pv[i];mxv=Math.max(mxv,Math.abs(a_.x-b_.x)+Math.abs(a_.y-b_.y)+Math.abs(a_.z-b_.z))}const fy=floorH(e.q[3].x,e.q[3].z,e.q[3].y+.25);if(e.q[2].y-fy>.65&&e.dT>2&&mxv<.03)topple(e);else if(e.wrT<=0&&(mxv<.012||(e.dT>3.5&&mxv<.1))&&(e.q[0].y-fy<.45||e.ct.some(Boolean))){if(e.dT>3.5&&!e.frz){for(let i=0;i<16;i++)e.pv[i].copy(e.q[i]);e.frz=1}return}}}for(let k=0;k<4;k++)e.weak[k]-=h;
- if(e.gT<=0)e.gh=[];if(e.rolT>0&&e.com.y<.55){e.rolT-=h;for(let i=4;i<16;i++)e.pv[i].y-=(REST[i][0]>0?1:-1)*e.rs*.0025}
+ if(e.gT<=0)e.gh=[];if(e.rolT>0&&e.com.y<.55){e.rolT-=h;for(let i=4;i<16;i++)e.pv[i].y-=(REST[i][0]>0?1:-1)*e.rs*.0009}
  e.nzT-=h;if(e.nzT<=0){e.nzT=.035;for(let i=0;i<48;i++)e.nz[i]=R()*2-1}
  const Q0=e.q0||(e.q0=e.q.map(v=>v.clone()));for(let i=0;i<16;i++)Q0[i].copy(e.q[i]);e.com.set(0,0,0);for(const q of e.q)e.com.add(q);e.com.multiplyScalar(1/16);const nb=nearSolids(e.com);e.ct.fill(false);e.air=e.bl<.3&&Math.min(e.q[14].y,e.q[15].y)>.22;
  const ox=e.root.x+CZ*Math.sin(e.yaw),oz=e.root.z+CZ*Math.cos(e.yaw),bx=e.com.x-ox,bz=e.com.z-oz,al=e.hp>0;e.bal=Math.hypot(bx,bz);
@@ -231,11 +231,11 @@ function stepE(e,h){
  if(!e.hk)e.hk=[0,0];for(let j=0;j<2;j++){const i_=8+j,on_=al&&(e.gb||(e.rg&&i_==9)||(e.gh.includes(i_)&&e.gT>0))?1:0;e.hk[j]+=(on_-e.hk[j])*Math.min(1,h*9)}
  const g=-(!al||e.down>0||e.st>=2||e.air||e.thrown>0||e.blast>0?16:GRV)*h*h,ky=e.st==2?1:.12+.88*Math.max((e.lw[12]+e.lw[14])/2,(e.lw[13]+e.lw[15])/2);
  for(let i=0;i<16;i++){const q=e.q[i],p=e.pv[i];let k=BK[i]*e.tone*e.lw[i]*(e.air?.15:1)*(e.tone<.15?e.tone/.15:1);if(i>7&&i<10&&al&&(e.gb||(e.rg&&i==9)||(e.gh.includes(i)&&e.gT>0)))k+=((e.st==3?.12:.42)-k)*e.hk[i-8];
-  const d=(e.thrown>0?.985:!al?(e.dT>.9?.9:.95):e.down>0||e.st==3?.95:.985)*(1-.6*k),vx=(q.x-p.x)*d,vy=(q.y-p.y)*((!al||e.down>0)&&q.y>.25?.997:d),vz=(q.z-p.z)*d;p.copy(q);{const hm_=Math.hypot(vx,vz),lm=e.thrown>0?.5:e.blast>0?.2*(e.bcap||1):.09,ch=hm_>lm?lm/hm_:1,vyc=vy<0?Math.max(vy,-.34):Math.min(vy,lm);q.x+=vx*ch;q.y+=vyc+g;q.z+=vz*ch}
+  const d=(e.thrown>0?.994:!al?(e.dT>.9?.9:.95):e.down>0||e.st==3?.95:.985)*(1-.6*k),vx=(q.x-p.x)*d,vy=(q.y-p.y)*((!al||e.down>0)&&q.y>.25?.997:d),vz=(q.z-p.z)*d;p.copy(q);{const hm_=Math.hypot(vx,vz),lm=e.thrown>0?1.3:e.blast>0?.2*(e.bcap||1):.09,ch=hm_>lm?lm/hm_:1,vyc=vy<0?Math.max(vy,-.34):Math.min(vy,lm);q.x+=vx*ch;q.y+=vyc+g;q.z+=vz*ch}
   tmp.set(e.root.x+e.sm[i].x,e.sm[i].y,e.root.z+e.sm[i].z).sub(q).multiplyScalar(k);if(i<8)tmp.y*=ky;q.add(tmp);
-  if(q.y<PR[i]){const im=-(vy+g);q.y=PR[i];p.x+=(q.x-p.x)*.35;p.z+=(q.z-p.z)*.35;p.y=q.y-(im>.03?im*.12:0)}}
+  if(q.y<PR[i]){const im=-(vy+g);q.y=PR[i];const fk=(e.thrown>0||e.blast>0)?.08:.35;p.x+=(q.x-p.x)*fk;p.z+=(q.z-p.z)*fk;p.y=q.y-(im>.03?im*(e.thrown>0?.07:.045):0)}}
  for(let it=0;it<6;it++){for(const[a,b,l]of (e.con||CON)){const A=e.q[a],B=e.q[b];ab.subVectors(B,A);const d=ab.length()||1e-4,f=(d-l)/d*.5;A.addScaledVector(ab,f);B.addScaledVector(ab,-f)}limits(e);if(nb.length)colNPC(e,nb,h);for(let i=0;i<16;i++)if(e.q[i].y<PR[i])e.q[i].y=PR[i]}if(!e.cutd){const f2=bz_.crossVectors(tmp.subVectors(e.q[10],e.q[11]),tm2.subVectors(e.q[2],e.q[3])).normalize();for(let s=0;s<2;s++){mv_.addVectors(e.q[10+s],e.q[14+s]).multiplyScalar(.5);const o=dv.subVectors(e.q[12+s],mv_).dot(f2);if(o<.01){const m=Math.min(.01-o,.08);e.q[12+s].addScaledVector(f2,m);e.pv[12+s].addScaledVector(f2,m)}}}
- pinE(e,h);const rag=!al||e.down>0||e.st==3;for(let i=0;i<16;i++){const q=e.q[i],p=e.pv[i];if(q.y<=PR[i]+.02){if(rag){const vv=Math.min(Math.max(q.y-p.y,0),.004);p.y=q.y-vv}else if(p.y>q.y)p.y=q.y;if(rag){const fr=!al&&e.dT>.5?.97:(al?.7:.5);p.x+=(q.x-p.x)*fr;p.z+=(q.z-p.z)*fr;if(Math.hypot(q.x-p.x,q.z-p.z)<.0015){p.x=q.x;p.z=q.z}}}}
+ pinE(e,h);const rag=!al||e.down>0||e.st==3;for(let i=0;i<16;i++){const q=e.q[i],p=e.pv[i];if(q.y<=PR[i]+.02){if(rag){const vv=Math.min(Math.max(q.y-p.y,0),.004);p.y=q.y-vv}else if(p.y>q.y)p.y=q.y;if(rag){if(e.thrown>0||e.blast>0||e.fly){const dx=q.x-p.x,dz=q.z-p.z,sp=Math.hypot(dx,dz),dec=.5*9.8*h*h;if(sp<=dec){p.x=q.x;p.z=q.z}else{const k=dec/sp;p.x+=dx*k;p.z+=dz*k}}else{const fr=!al&&e.dT>.5?.97:(al?.7:.5);p.x+=(q.x-p.x)*fr;p.z+=(q.z-p.z)*fr;if(Math.hypot(q.x-p.x,q.z-p.z)<.0015){p.x=q.x;p.z=q.z}}}}}
  if(!(e.blast>0||e.thrown>0||e.heldT>0||e.hTm>0)){for(let i=0;i<16;i++){const vy=e.q[i].y-e.pv[i].y;if(vy>.04)e.pv[i].y=e.q[i].y-(.04+(vy-.04)*.35)}}
  if((rag||e.tone<.6)&&!e.cutd&&!(e.blast>0||e.thrown>0||e.heldT>0||e.hTm>0)){let vx=0,vz=0;for(let i=0;i<16;i++){vx+=e.q[i].x-e.pv[i].x;vz+=e.q[i].z-e.pv[i].z}vx/=16;vz/=16;const m=Math.hypot(vx,vz);if(m>.04){const k=Math.min(.6,(m-.04)*12);for(let i=0;i<16;i++){e.pv[i].x+=(e.q[i].x-e.pv[i].x)*k;e.pv[i].z+=(e.q[i].z-e.pv[i].z)*k}}}
  if((!al||e.down>0||e.tone<.5||e.st>=2||e.blast>0||e.thrown>0)&&!e.cutd&&!(e.heldT>0||e.hTm>0)){let mx=0,my=0,mz=0;for(let i=0;i<16;i++){mx+=e.q[i].x-Q0[i].x;my+=e.q[i].y-Q0[i].y;mz+=e.q[i].z-Q0[i].z}mx/=16;my/=16;mz/=16;const cap=(e.blast>0||e.thrown>0)?.06:.045;let cl_=0;
@@ -801,7 +801,7 @@ function ctlStep(dt){const on=cur==8&&fire&&playing&&!pd&&!paused&&dt>0;
  if(h.k=='b'){const b=h.b;if(b.dead||!BODIES.includes(b)){ctlRel(true);return}wake(b);
   if(shf&&!h.sf){h.sf=true;h.lp.set(0,0,0);h.d=cam.position.distanceTo(b.p);h.T0=b.p.clone()}else if(!shf&&h.sf){h.sf=false;h.T0=null;h.d=cam.position.distanceTo(b.p)}
   cR.copy(h.lp).applyQuaternion(b.q);cA.copy(b.p).add(cR);
-  if(h.sf)cT.copy(h.T0);else cT.copy(cam.position).addScaledVector(fw,h.d*(1+26*Math.pow(Math.max(0,fw.y),2)));
+  if(h.sf)cT.copy(h.T0);else cT.copy(cam.position).addScaledVector(fw,h.d);
   cV.crossVectors(b.w,cR).add(b.v);cJ.copy(cT).sub(cA).multiplyScalar(9);const sp=cJ.length();if(sp>30)cJ.multiplyScalar(30/sp);cJ.sub(cV);
   const L=cJ.length();if(L>1e-3){cN.copy(cJ).multiplyScalar(1/L);iI(b,cI.crossVectors(cR,cN),cI2);const kk=1/b.m+cN.dot(cI3.crossVectors(cI2,cR));applyJ(b,cR,cJ2.copy(cN).multiplyScalar(L/kk*.6))}
   if(h.sf){if(ctlRx||ctlRy){b.w.set(0,-ctlRx*.007/dt,0).addScaledVector(rt,ctlRy*.007/dt);const wl=b.w.length();if(wl>14)b.w.multiplyScalar(14/wl)}else b.w.multiplyScalar(.8)}
@@ -824,12 +824,12 @@ function pinE(e,h){if(!(e.hTm>0)){e.hP=null;e.hV=null;e.hPv=null;return}const q=
 // impact damage for thrown / swung NPCs (fall damage and force damage)
 function npcFx(e,h){const c=e.com;
  if(e.lcp){const sp=Math.hypot(c.x-e.lcp.x,c.y-e.lcp.y,c.z-e.lcp.z)/h,ct=e.ct.some(Boolean)||e.q[3].y<.35;
-  if(ct&&e.sp0>7&&sp<e.sp0*.45&&e.fxT<=0&&e.hp>0){const d=Math.min(160,(e.sp0-5)*7);e.fxT=.6;plAct=1;try{hurt(e,2,.5,V(e.lv.x,0,e.lv.z).normalize(),d/1.15/rsK())}finally{plAct=0}e.blast=1;note('Impact −'+(d|0)+' HP')}
+  if(ct&&e.sp0>7&&sp<e.sp0*.45&&e.fxT<=0&&e.hp>0){const d=Math.min(55,Math.max(0,e.sp0-9)*1.5);e.fxT=.6;plAct=1;try{hurt(e,2,.5,V(e.lv.x,0,e.lv.z).normalize(),d/1.15/rsK())}finally{plAct=0}e.blast=1;note('Impact −'+(d|0)+' HP')}
   e.sp0=sp>e.sp0?sp:e.sp0*.93;e.lv.set(c.x-e.lcp.x,0,c.z-e.lcp.z);e.lcp.copy(c)}
  else{e.lcp=c.clone();e.lv=V();e.sp0=0}}
 // fixed-step hold targets (controller / carry / drag)
 function holdTick(){const fw=V(0,0,-1).applyQuaternion(cam.quaternion);
- if(ctlH&&ctlH.k=='n'){const h=ctlH,e=h.e;if(E.includes(e)){const T_=h.sf&&h.T0?h.T0:vS.copy(cam.position).addScaledVector(fw,h.d*(1+26*Math.pow(Math.max(0,fw.y),2)));e.hT.copy(T_);e.hI=h.pi;e.hTm=.12;e.hK=.78;e.hCap=.3;e.hW=.88;e.heldT=.4;
+ if(ctlH&&ctlH.k=='n'){const h=ctlH,e=h.e;if(E.includes(e)){const T_=h.sf&&h.T0?h.T0:vS.copy(cam.position).addScaledVector(fw,h.d);e.hT.copy(T_);e.hI=h.pi;e.hTm=.12;e.hK=.78;e.hCap=.3;e.hW=.88;e.heldT=.4;
   if(e.hp>0){e.down=Math.max(e.down,.4);e.spasm=.25;e.blast=Math.max(e.blast,.3);e.pan=Math.max(e.pan,9);e.gh=[];e.gT=0;e.cov=null}}}
  if(cry){const e=cry.e;if(!E.includes(e)||e.hp>0)cry=null;else{e.hT.set(P.pos.x+Math.cos(P.yaw)*.5+Math.sin(P.yaw)*.2,(P.jy||0)+1.3,P.pos.z-Math.sin(P.yaw)*.5+Math.cos(P.yaw)*.2);e.hI=cry.pi==null?2:cry.pi;e.hTm=.12;e.hK=.6;e.hCap=.25;e.hW=.8}}
  if(drg){const e=drg.e,q=e.q[drg.pi];if(!E.includes(e)||e.hp>0||Math.hypot(q.x-P.pos.x,q.z-P.pos.z)>5.5){drg=null;note('Let go')}else{e.hT.set(P.pos.x-Math.sin(P.yaw)*1.0,PR[drg.pi]+.03+(P.jy||0),P.pos.z-Math.cos(P.yaw)*1.0);e.hI=drg.pi;e.hTm=.12;e.hK=.5;e.hCap=.05;e.hW=.5}}
@@ -2513,7 +2513,7 @@ function iFrame2(rdt){const dt=WDT||0,now=performance.now()*.001;
  stkFrame(dt);
  // hand animations
  const fa=PW.fa;
- if(fa&&!PW.ion){fa.t+=rdt;const f=ionG.userData.f,t=fa.t;ionG.visible=true;
+ if(fa&&!PW.ion){fa.t+=((fa.k=='fb'&&!fa.sp&&!fa.rel&&PWK.dn&&fa.t>=.2)?0:rdt);const f=ionG.userData.f,t=fa.t;ionG.visible=true;
   pwArm(f[0],-1,[.17,-.45,-.55],[.3,-.8,-.1]);
   if(fa.k=='fb'){const u1=Math.min(1,t/.2),s1=u1*u1*(3-2*u1);let x=.17-.03*s1,y=-.42+.24*s1,z=-.5+.2*s1;
    if(t>.2&&t<.34){const u=(t-.2)/.14;x=.14;y=-.18+.03*u;z=-.3-.5*u}else if(t>=.34){const u=Math.min(1,(t-.34)/.2);x=.14+.03*u;y=-.15-.27*u;z=-.8+.3*u}
@@ -7461,7 +7461,7 @@ for(const ev of['pointerdown','keydown','touchstart'])addEventListener(ev,()=>{f
 
 
 // ===== Controller (gamepad) layer + handheld performance =====
-var BUILD_ANDROID=true;var BUILD_NUM=60;   // pgj flips this to true for the Android build
+var BUILD_ANDROID=true;var BUILD_NUM=64;   // pgj flips this to true for the Android build
 var PADF=0,PADR=0,PADT=0,PADS=0;   // analog move inputs read by the main loop / vehicle code
 const PADAND=/Android/i.test(navigator.userAgent);
 if(opt.pls===undefined)opt.pls=1;if(opt.pas===undefined)opt.pas=true;if(opt.prm===undefined)opt.prm=true;
@@ -7894,7 +7894,7 @@ function v3CtlDrop(){const h=ctlH;if(!h)return;if(h.k=='n')v3Out(h.e,false);else
 function v3HeldFx(){if(!ctlH)return;if(ctlH.k=='n'){const e=ctlH.e;if(E.includes(e)){v3Out(e,true);for(let i=0;i<16;i++){if(i==(e.hI||2))continue;const q=e.q[i];q.x+=(R()-.5)*.05;q.y+=(R()-.5)*.05;q.z+=(R()-.5)*.05}}}else if(ctlH.b)v3BodyOut(ctlH.b,true)}
 function v3Throw(){const h=ctlH,fw=V(0,0,-1).applyQuaternion(cam.quaternion);if(!h)return;
  v3CtlDrop();ctlH=null;ctlLn.visible=ctlOb.visible=false;
- if(h.k=='n'){const e=h.e;e.hTm=0;e.hP=null;e.hV=null;e.hPv=null;const s=.7;for(let i=0;i<16;i++){e.pv[i].set(e.q[i].x-fw.x*s,e.q[i].y-fw.y*s,e.q[i].z-fw.z*s)}e.thrown=3;e.heldT=1.5;e.blast=1.2;e.tone=0;e.st=3;e.down=Math.max(e.down,3.5);e.sp0=0}
+ if(h.k=='n'){const e=h.e;e.hTm=0;e.hP=null;e.hV=null;e.hPv=null;const s=1.05,fq=V(fw.x,fw.y+.14,fw.z).normalize();for(let i=0;i<16;i++){e.pv[i].set(e.q[i].x-fq.x*s,e.q[i].y-fq.y*s,e.q[i].z-fq.z*s)}e.thrown=4;e.heldT=.5;e.blast=1.5;e.tone=0;e.down=Math.max(e.down,2.2);e.sp0=0;e.fly=1;e.flyT=0;e.gh=[];e.gT=0}
  else if(h.b&&!h.b.dead){const b=h.b;wake(b);b.v.copy(fw).multiplyScalar(52);b.w.set((R()-.5)*14,(R()-.5)*14,(R()-.5)*14)}
  try{sfx(180,.25,.4,0);sfx(900,.18,.25);P.kick+=.04;padRumble(120,.8,.9)}catch(x){}}
 const ctlStepOld=ctlStep;
@@ -7909,7 +7909,7 @@ ctlStep=function(dt){
  if(opt.at?rE:(rE&&rm)){ctlRel();try{sfx(500,.1,.2,0)}catch(x){};return}
  if(fE){v3Throw();if(opt.at){keys.RMB=0;_cRM=0}return}
  const h=ctlH,fw=V(0,0,-1).applyQuaternion(cam.quaternion);
- const D=(h.dw!=null?h.dw:(h.k=='n'?1.7:2.1))*(1+26*Math.pow(Math.max(0,fw.y),2));h.d+=(D-h.d)*Math.min(1,dt*6);
+ const D=(h.dw!=null?h.dw:(h.k=='n'?1.7:2.1));h.d+=(D-h.d)*Math.min(1,dt*6);
  if(h.k=='b'){const b=h.b;if(b.dead||!BODIES.includes(b)){ctlRel(true);return}wake(b);v3BodyOut(b,true);
   cR.copy(h.lp).applyQuaternion(b.q);cA.copy(b.p).add(cR);cT.copy(cam.position).addScaledVector(fw,h.d);
   cV.crossVectors(b.w,cR).add(b.v);cJ.copy(cT).sub(cA).multiplyScalar(14);const sp=cJ.length();if(sp>44)cJ.multiplyScalar(44/sp);cJ.sub(cV);
@@ -8646,9 +8646,11 @@ void main(){vec2 uv=vUv;
  vec3 col=vec3(texture2D(tS,uv+ca).r,texture2D(tS,uv).g,texture2D(tS,uv-ca).b);
  float ao=texture2D(tAO,uv).r;col*=mix(1.,ao*ao*(3.-2.*ao),uAOk);
  vec3 bl=bloomAt(uv+ca*.5);col+=bl*uBl;
- // lens flare: ghosts, halo and anamorphic streak from the bright blurred buffers
+ // lens flare: sun-anchored ghosts only (never a mirrored copy of the scene)
  vec3 fl=vec3(0.);
- for(int i=0;i<4;i++){float fi=float(i);float sc2=mix(.55,-1.25,fi/3.)*(1.+fi*.15);vec2 gu=.5-c*sc2;float w=smoothstep(.55,.0,length(gu-.5));vec3 tn=mix(vec3(.5,.8,1.),vec3(1.,.6,.35),fi/3.);fl+=texture2D(tB1,gu).rgb*w*tn*.6;}
+ {float sv=uSunV*smoothstep(.6,2.2,dot(texture2D(tB1,uSun).rgb,vec3(.33)))*clamp(1.-length(uSun-.5)*1.3,0.,1.);
+  for(int i=0;i<4;i++){float fi=float(i);float k=.45+fi*.62;vec2 gp=uSun+(vec2(.5)-uSun)*k;float rad=.035+.03*mod(fi*1.7,2.);vec2 dd=(uv-gp)*vec2(uAsp,1.);float r=length(dd);
+   float disc=exp(-pow(r/rad,2.))*.5+exp(-pow((r-rad*1.6)/(rad*.5),2.))*.25;vec3 tn=mix(vec3(.5,.8,1.),vec3(1.,.65,.35),fi/3.);fl+=tn*disc*sv*.7;}}
  vec3 st=vec3(0.);for(int i=-6;i<=6;i++){st+=texture2D(tB2,uv+vec2(float(i)*.014,0.)).rgb*exp(-abs(float(i))*.32);}
  fl+=st*vec3(.35,.55,1.)*.06;
  col+=fl*uFl;
@@ -8811,6 +8813,7 @@ function ultRender(dt){
  const c=U.mComp.uniforms;c.uTime.value=t;c.uAsp.value=W/H;c.tAO.value=U.rtB.texture;c.tS.value=U.rtS.texture;for(let i=0;i<6;i++)c['tB'+i].value=U.bl[i].texture;
  const sh=c.uSh.value;for(let i=0;i<4;i++){const s=U.shocks[i];if(s&&s.t<s.dur){const p=s.p.clone().project(cam),k=s.t/s.dur;if(p.z<1&&p.z>-1){sh[i].set(p.x*.5+.5,p.y*.5+.5,.02+k*.55,s.amp*(1-k)*(1-k))}else sh[i].set(0,0,0,0)}else sh[i].set(0,0,0,0)}
  for(const s of U.shocks)if(s)s.t+=dt;
+ {const sp=ulSun();c.uSun.value.set(sp.x*.5+.5,sp.y*.5+.5);c.uSunV.value=(sp.z<1&&sp.z>-1&&Math.abs(sp.x)<1.3&&Math.abs(sp.y)<1.3)?1:0}
  ulPass(U.mComp,U.rtL,{});U.mFXAA.uniforms.uPx.value.set(1/W,1/H);ulPass(U.mFXAA,null,{tL:U.rtL.texture});
  rd.setRenderTarget(null)}
 {const hr0=hqRender;hqRender=function(dt){if(ULT&&ULP.ok!==false){try{ultRender(dt);return}catch(x){console.warn('ultra render',x);ULP.ok=false;rd.setRenderTarget(null);try{hqTM(T.ACESFilmicToneMapping)}catch(e){}}}hr0(dt)}}
@@ -8945,6 +8948,280 @@ function ffMove(e,h){let o=e.fT;if(o&&(o.hp<=0||!(o.burn>0)||!E.includes(o))&&!(
   const mk=(it,k)=>{const a=R()*6.283,d=16+k*5+R()*8,p=gmFree(P.pos.x+Math.cos(a)*d,P.pos.z+Math.sin(a)*d,3,1.3),e=spawnNpc(it,p.x,p.z,0);applyBeh(e,'enemy');return e};
   if(foe==1){for(let k=0;k<3;k++)mk(fnd(['Woodland','Desert','Urban'][k]),k)}else if(foe==2){mk(fnd('Rival'),0)}}catch(x){console.warn('foe',x)}}
  return r}}
+
+// ===== v62: PHX — human-body physics layer (joint limits, limb collisions, smooth posing, reactions, falls, get-up) =====
+const PXV=[];for(let i=0;i<14;i++)PXV.push(new T.Vector3());
+const [pxX,pxU,pxF,pxA,pxB,pxC,pxD,pxE,pxG,pxH]=PXV;
+const PXS=[1,-1];
+// move joint i by vector v*w, carrying its previous position so no velocity is added
+let PXQO=false;const PXCAP=.014;
+function pxMv(e,i,v,w){const q=e.q[i],p=e.pv[i];let x=v.x*w,y=v.y*w,z=v.z*w;const L=Math.hypot(x,y,z);if(L>PXCAP){const k=PXCAP/L;x*=k;y*=k;z*=k}q.x+=x;q.y+=y;q.z+=z;if(!PXQO){p.x+=x;p.y+=y;p.z+=z}}
+function pxMv3(e,i,x,y,z){const q=e.q[i],p=e.pv[i];const L=Math.hypot(x,y,z);if(L>PXCAP){const k=PXCAP/L;x*=k;y*=k;z*=k}q.x+=x;q.y+=y;q.z+=z;if(!PXQO){p.x+=x;p.y+=y;p.z+=z}}
+// closest points between segments p1-q1 and p2-q2; returns squared distance, fills pxG (on seg1) / pxH (on seg2) and s,t
+function pxSeg(p1,q1,p2,q2,out){const d1x=q1.x-p1.x,d1y=q1.y-p1.y,d1z=q1.z-p1.z,d2x=q2.x-p2.x,d2y=q2.y-p2.y,d2z=q2.z-p2.z,rx=p1.x-p2.x,ry=p1.y-p2.y,rz=p1.z-p2.z;
+ const a=d1x*d1x+d1y*d1y+d1z*d1z,e=d2x*d2x+d2y*d2y+d2z*d2z,f=d2x*rx+d2y*ry+d2z*rz;let s,t;
+ if(a<1e-9&&e<1e-9){s=t=0}else if(a<1e-9){s=0;t=Math.min(1,Math.max(0,f/e))}else{const c=d1x*rx+d1y*ry+d1z*rz;if(e<1e-9){t=0;s=Math.min(1,Math.max(0,-c/a))}else{const b=d1x*d2x+d1y*d2y+d1z*d2z,den=a*e-b*b;s=den>1e-9?Math.min(1,Math.max(0,(b*f-c*e)/den)):0;t=(b*s+f)/e;if(t<0){t=0;s=Math.min(1,Math.max(0,-c/a))}else if(t>1){t=1;s=Math.min(1,Math.max(0,(b-c)/a))}}}
+ out.s=s;out.t=t;pxG.set(p1.x+d1x*s,p1.y+d1y*s,p1.z+d1z*s);pxH.set(p2.x+d2x*t,p2.y+d2y*t,p2.z+d2z*t);return pxG.distanceToSquared(pxH)}
+const pxSO={s:0,t:0};
+// push two capsules (a0-a1) and (b0-b1) apart to at least dmin; weights spread over the end joints
+function pxCap(e,a0,a1,b0,b1,dmin,wa,wb){const d2=pxSeg(e.q[a0],e.q[a1],e.q[b0],e.q[b1],pxSO);if(d2>=dmin*dmin)return false;const d=Math.sqrt(d2);
+ if(d<1e-4){pxA.set(pxX.x,0,pxX.z);if(pxA.lengthSq()<1e-6)pxA.set(1,0,0);pxA.normalize()}else pxA.subVectors(pxG,pxH).multiplyScalar(1/d);
+ const pen=(dmin-d),s=pxSO.s,t=pxSO.t;
+ const ka=wa*pen,kb=wb*pen;
+ pxMv(e,a0,pxA,ka*(1-s));pxMv(e,a1,pxA,ka*s);pxMv(e,b0,pxA,-kb*(1-t));pxMv(e,b1,pxA,-kb*t);return true}
+// body frame: X = hips axis (right hip minus left hip), U = spine up, F = forward
+function pxFrame(e){const q=e.q;pxX.subVectors(q[10],q[11]);if(pxX.lengthSq()<1e-6)return false;pxX.normalize();pxU.subVectors(q[2],q[3]);if(pxU.lengthSq()<1e-6)return false;pxU.normalize();pxF.crossVectors(pxX,pxU);if(pxF.lengthSq()<1e-6)return false;pxF.normalize();pxX.crossVectors(pxU,pxF).normalize();return true}
+function phxCon(e){
+ if(e.cutd||!pxFrame(e))return;const q=e.q,al=e.hp>0,rag=!al||e.down>0||e.st>=2||e.thrown>0||e.blast>0;
+ const PXD=window.PXDBG,sn=(n)=>{if(!PXD)return;let m=0,j=0;for(let i=0;i<16;i++){const d=q[i].distanceTo(PXD.b[i]);if(d>m){m=d;j=i}}if(m>.08)PXD.log.push([n,+m.toFixed(2),j,e.hp>0?1:0]);for(let i=0;i<16;i++)PXD.b[i].copy(q[i])};if(PXD)for(let i=0;i<16;i++)PXD.b[i].copy(q[i]);
+ // ---- legs ----
+ for(let s=0;s<2;s++){const sg=PXS[s],h=10+s,k=12+s,a=14+s;
+  // thigh abduction / adduction (no splits, no scissoring)
+  pxA.subVectors(q[k],q[h]);let Lt=pxA.length();if(Lt>.05){let lat=sg*pxA.dot(pxX)/Lt;const hi=rag?.5:.34,lo=rag?-.12:-.06;if(lat>hi)pxMv(e,k,pxX,sg*(hi-lat)*Lt);else if(lat<lo)pxMv(e,k,pxX,sg*(lo-lat)*Lt);
+   pxA.subVectors(q[k],q[h]);Lt=pxA.length()||Lt;
+   // hip flexion / extension measured as an angle from 'straight down' in the sagittal plane: a thigh can never swing up behind the back or through the torso
+   {const lx=pxA.dot(pxX)/Lt,sf=pxA.dot(pxF)/Lt,su=-pxA.dot(pxU)/Lt,ph=Math.atan2(sf,su),sm=Math.hypot(sf,su),lo=rag?-.62:-.4,hi=rag?2.15:1.85;
+    if(ph<lo||ph>hi){const pc=ph<lo?lo:hi,nf=sm*Math.sin(pc),nd=sm*Math.cos(pc);pxB.set(0,0,0).addScaledVector(pxX,lx*Lt).addScaledVector(pxF,nf*Lt).addScaledVector(pxU,-nd*Lt);pxB.add(q[h]).sub(q[k]);pxMv(e,k,pxB,.85);pxMv(e,h,pxB,-.1)}}}
+  // shin
+  pxA.subVectors(q[a],q[k]);const Ls=pxA.length();if(Ls>.05){const lat=sg*pxA.dot(pxX)/Ls,hi=rag?.7:.42,lo=rag?-.3:-.16;if(lat>hi)pxMv(e,a,pxX,sg*(hi-lat)*Ls);else if(lat<lo)pxMv(e,a,pxX,sg*(lo-lat)*Ls)}
+  // knee only bends backwards, and stays on the hip-ankle plane (no sideways slip)
+  pxB.addVectors(q[h],q[a]).multiplyScalar(.5);pxA.subVectors(q[k],pxB);const df=pxA.dot(pxF),dl=sg*pxA.dot(pxX);
+  if(df<.0){const m=-df;pxMv(e,k,pxF,m*.8);pxMv(e,h,pxF,-m*.1);pxMv(e,a,pxF,-m*.1)}
+  const lim=rag?.14:.085;if(dl>lim){const m=dl-lim;pxMv(e,k,pxX,-sg*m*.8);pxMv(e,a,pxX,sg*m*.1);pxMv(e,h,pxX,sg*m*.1)}else if(dl<-lim*.7){const m=-lim*.7-dl;pxMv(e,k,pxX,sg*m*.8);pxMv(e,a,pxX,-sg*m*.1);pxMv(e,h,pxX,-sg*m*.1)}}
+ sn('legs');
+ // legs never pass through each other
+ pxCap(e,10,12,11,13,.15,.5,.5);pxCap(e,12,14,13,15,.12,.5,.5);pxCap(e,10,12,13,15,.12,.5,.5);pxCap(e,11,13,12,14,.12,.5,.5);
+ sn('legcap');
+ // feet keep their own side
+ {const fx=pxA.subVectors(q[14],q[15]).dot(pxX),mn=.1;if(fx<mn){const m=(mn-fx)*.5;pxMv(e,14,pxX,m);pxMv(e,15,pxX,-m)}}
+ sn('feet');
+ // ---- arms ----
+ for(let s=0;s<2;s++){const sg=PXS[s],sh=4+s,el=6+s,hd=8+s;
+  pxA.subVectors(q[el],q[sh]);let L=pxA.length();if(L>.04){const fw=pxA.dot(pxF)/L,mn=rag?-.55:-.38;if(fw<mn)pxMv(e,el,pxF,(mn-fw)*L)}
+  pxA.subVectors(q[hd],q[sh]);L=pxA.length();if(L>.04){const fw=pxA.dot(pxF)/L,mn=rag?-.6:-.45;if(fw<mn)pxMv(e,hd,pxF,(mn-fw)*L);
+   // hand may not cross to the opposite shoulder behind the back
+   const lat=sg*pxA.dot(pxX);if(lat<-.2&&pxA.dot(pxF)<.2)pxMv(e,hd,pxX,sg*(-.2-lat))}
+  // elbow stays on the outer/rear side of the shoulder-hand line
+  pxB.addVectors(q[sh],q[hd]).multiplyScalar(.5);pxA.subVectors(q[el],pxB);const of=pxA.dot(pxF);if(of>.04){const m=of-.04;pxMv(e,el,pxF,-m*.7);pxMv(e,sh,pxF,m*.1);pxMv(e,hd,pxF,m*.1)}}
+ sn('arms');
+ // arms vs torso / head / each other
+ pxCap(e,6,8,1,3,.17,1,.08);pxCap(e,7,9,1,3,.17,1,.08);pxCap(e,4,6,1,3,.13,1,.05);pxCap(e,5,7,1,3,.13,1,.05);
+ pxCap(e,6,8,7,9,.09,.5,.5);
+ if(al&&!rag&&!(e.rx&&e.rx.hold>.05)){pxCap(e,8,9,1,3,.2,.5,.12)}
+ // hands keep clear of the head unless clutching it, and of the legs
+ for(const i of[8,9]){const hd=q[i];if(!(e.hp>0&&e.gh&&e.gh.includes(i)&&e.gT>0&&e.gi==0)){pxA.subVectors(hd,q[0]);const d=pxA.length();if(d<.17&&d>1e-4){pxMv(e,i,pxA,(.17-d)/d*.9)}}}
+ pxCap(e,8,6,12,14,.09,1,.1);pxCap(e,9,7,13,15,.09,1,.1);pxCap(e,8,6,13,15,.09,1,.1);pxCap(e,9,7,12,14,.09,1,.1);pxCap(e,8,6,10,12,.12,1,.1);pxCap(e,9,7,11,13,.12,1,.1);sn('armcap')}
+
+// ======================= PART A: smooth pose director + hit reactions =======================
+// critically/under-damped spring channel
+function pxSp(w,z){return{x:0,v:0,w,z}}
+function pxSpU(c,dt){const a=-c.w*c.w*c.x-2*c.z*c.w*c.v;c.v+=a*dt;c.x+=c.v*dt}
+function pxRxNew(e){return{bk:pxSp(7,.5),lat:pxSp(6.5,.5),tw:pxSp(8,.55),dip:pxSp(6,.7),fold:pxSp(5,1),hwX:pxSp(11,.45),hwZ:pxSp(11,.45),
+ shX:[pxSp(10,.5),pxSp(10,.5)],shY:[pxSp(10,.5),pxSp(10,.5)],shZ:[pxSp(10,.5),pxSp(10,.5)],
+ buck:[pxSp(9,.9),pxSp(9,.9)],buckT:[0,0],limp:0,limpS:0,startle:pxSp(14,.6),
+ hold:0,holdT:0,holdW:null,holdN:null,holdHands:[8,9],holdLo:0,foldT:0,pain:0,tol:.7+Math.random()*.8,hiT:0,last:null,
+ pL:null}}
+const PXW_ROT={0:1,1:.95,2:.75,4:.85,5:.85,6:.8,7:.8,8:.55,9:.55};
+const PXW_TW={0:.7,1:.8,2:.75,4:1,5:1,6:1,7:1,8:.9,9:.9};
+const PXTAU=[.08,.09,.10,.11,.09,.09,.08,.08,.06,.06,.10,.10,.06,.06,.035,.035];
+const PXVMAX=[3.5,3.5,2.6,2.4,3.6,3.6,4.5,4.5,6,6,2.6,2.6,4,4,7,7];
+const PXL=new Float32Array(48);
+function pxPoseLayer(e,dt){
+ const r=e.rx||(e.rx=pxRxNew(e)),c=Math.cos(e.yaw),s=Math.sin(e.yaw),T=e.tg,rx=e.root.x,rz=e.root.z,L=PXL;
+ for(let i=0;i<16;i++){const dx=T[i].x-rx,dz=T[i].z-rz;L[i*3]=dx*c-dz*s;L[i*3+1]=T[i].y;L[i*3+2]=dx*s+dz*c}
+ // advance springs
+ for(const k of['bk','lat','tw','dip','fold','hwX','hwZ','startle'])pxSpU(r[k],dt);
+ for(let i=0;i<2;i++){pxSpU(r.shX[i],dt);pxSpU(r.shY[i],dt);pxSpU(r.shZ[i],dt);const b=r.buck[i];b.x+=0;const tgt=r.buckT[i];b.v+=((tgt-b.x)*b.w*b.w-2*b.z*b.w*b.v)*dt;b.x+=b.v*dt}
+ for(let i=0;i<2;i++)if(r.buckT[i]>0)r.buckT[i]=Math.max(0,r.buckT[i]-dt*(.12+.1/(1+r.limp)));
+ r.pain=Math.max(0,r.pain-dt*.045);
+ // hold envelope
+ if(e.q[3].y<.5||e.st>=3||e.thrown>0||e.heldT>0){r.holdT=0;r.hold+=(0-r.hold)*Math.min(1,dt*9)}
+ if(r.holdT>0){r.holdT-=dt;r.hold+=(1-r.hold)*Math.min(1,dt*7)}else r.hold+=(0-r.hold)*Math.min(1,dt*2.2);
+ const ft=r.foldT*(r.hold>.05?1:0)+r.pain*.25*(r.hold>.05?1:0);r.fold.x+=0;r.foldTgt=ft;
+ {const f=r.fold;f.v+=((ft-f.x)*f.w*f.w-2*f.z*f.w*f.v)*dt;f.x+=f.v*dt}
+ r.limp=Math.max(0,r.limp-dt*.12);
+ const al=e.hp>0;
+ const bk=r.bk.x,lat=r.lat.x,tw=r.tw.x,dip=Math.max(-.2,r.dip.x),fold=r.fold.x,st=Math.max(0,r.startle.x);
+ const piv=3;
+ // dip: lower pelvis and everything above it, bend the knees
+ if(Math.abs(dip)>.002||st>.002){const dd=dip+st*.35;for(const i of[0,1,2,3,4,5,6,7,8,9,10,11]){L[i*3+1]-=.22*dd*(i>9?.85:1)}for(const i of[12,13]){L[i*3+1]-=.07*dd;L[i*3+2]+=.2*dd}}
+ // lateral weight shift and leg buckling
+ for(let sd=0;sd<2;sd++){const b=r.buck[sd].x;if(Math.abs(b)<.003)continue;const hi=10+sd,kn=12+sd,ft_=14+sd,sg=sd==0?1:-1;
+  L[hi*3+1]-=.07*b;L[kn*3+1]-=.13*b;L[kn*3+2]+=.26*b;L[kn*3]-=sg*.02*b;if(b>.45){L[ft_*3+1]+=.07*(b-.45);L[ft_*3+2]-=.05*(b-.45)}
+  const sh=-sg*.05*b;for(const i of[0,1,2,3,4,5,6,7,8,9,10,11])L[i*3]+=sh}
+ // upper body rotation about the pelvis: pitch (bk - fold), lateral lean, twist
+ const pitch=bk-fold-(r.gu?r.gu.lean:0),px_=L[piv*3],py=L[piv*3+1],pz=L[piv*3+2];
+ if(Math.abs(pitch)>.002||Math.abs(lat)>.002||Math.abs(tw)>.002){
+  for(const i of[0,1,2,4,5,6,7,8,9]){const w1=PXW_ROT[i],w2=PXW_TW[i];let x=L[i*3]-px_,y=L[i*3+1]-py,z=L[i*3+2]-pz;
+   const a=pitch*w1,ca=Math.cos(a),sa=Math.sin(a);let y2=y*ca+z*sa,z2=-y*sa+z*ca;y=y2;z=z2;
+   const b=lat*w1,cb=Math.cos(b),sb=Math.sin(b);let x2=x*cb+y*sb;y2=-x*sb+y*cb;x=x2;y=y2;
+   const g=tw*w2,cg=Math.cos(g),sg2=Math.sin(g);x2=x*cg+z*sg2;z2=-x*sg2+z*cg;x=x2;z=z2;
+   L[i*3]=px_+x;L[i*3+1]=py+y;L[i*3+2]=pz+z}}
+ // head whip and shoulder pushes
+ L[0]+=r.hwX.x;L[2]+=r.hwZ.x;L[3]+=r.hwX.x*.4;L[5]+=r.hwZ.x*.4;
+ for(let sd=0;sd<2;sd++){const x=r.shX[sd].x,y=r.shY[sd].x,z=r.shZ[sd].x;if(Math.abs(x)+Math.abs(y)+Math.abs(z)<.002)continue;const W=[1,.8,.5];for(let j=0;j<3;j++){const i=4+sd+j*2;L[i*3]+=x*W[j];L[i*3+1]+=y*W[j];L[i*3+2]+=z*W[j]}}
+ // startle: shoulders up, hands to the head
+ if(st>.02){for(const i of[4,5]){L[i*3+1]+=.05*st;L[i*3+2]+=.04*st}L[0*3+2]+=.05*st;
+  for(let sd=0;sd<2;sd++){const i=8+sd,sg=sd==0?1:-1,k=Math.min(1,st*1.6)*.7;L[i*3]+=(.16*sg-L[i*3])*k;L[i*3+1]+=(L[0*3+1]-.02-L[i*3+1])*k;L[i*3+2]+=(.15-L[i*3+2])*k;const j=6+sd;L[j*3]+=(.28*sg-L[j*3])*k*.6;L[j*3+1]+=(L[0*3+1]-.28-L[j*3+1])*k*.6;L[j*3+2]+=(.12-L[j*3+2])*k*.6}}
+ // wound hold: the nearest hand(s) go to the wound, reach limited by arm length, elbow flares outward
+ if(r.hold>.02&&r.holdW&&al){const hw=r.holdW;const wa=hw.a,wb=hw.b,tt=hw.t;
+  // wound point from current joint positions
+  const qa=e.q[wa],qb=e.q[wb];let wx=qa.x+(qb.x-qa.x)*tt-rx,wy=qa.y+(qb.y-qa.y)*tt,wz=qa.z+(qb.z-qa.z)*tt-rz;
+  let lx=wx*c-wz*s,lz=wx*s+wz*c;lx+=hw.nx*hw.r;lz+=hw.nz*hw.r;
+  for(let k=0;k<hw.hands.length;k++){const hd=hw.hands[k],sd=hd-8,sh=4+sd,sg=sd==0?1:-1;let tx=lx+(hw.hands.length>1?(k?-1:1)*.045:0)*Math.abs(hw.nz>0.5||hw.nz<-.5?1:0),ty=wy+(k?-.04:0),tz=lz;
+   if(hw.mode==1){tx=lx;ty=wy;tz=lz} // head / neck
+   const sx=L[sh*3],sy=L[sh*3+1],sz=L[sh*3+2];let dx=tx-sx,dy=ty-sy,dz=tz-sz;const d=Math.hypot(dx,dy,dz),R=.56;if(d>R){const m=R/d;dx*=m;dy*=m;dz*=m;tx=sx+dx;ty=sy+dy;tz=sz+dz}
+   const hh=Math.min(1,r.hold);L[hd*3]+=(tx-L[hd*3])*hh;L[hd*3+1]+=(ty-L[hd*3+1])*hh;L[hd*3+2]+=(tz-L[hd*3+2])*hh;
+   const el=6+sd,ex=(sx+L[hd*3])/2+sg*.1,ey=(sy+L[hd*3+1])/2-.1,ez=(sz+L[hd*3+2])/2-.06;L[el*3]+=(ex-L[el*3])*hh*.8;L[el*3+1]+=(ey-L[el*3+1])*hh*.8;L[el*3+2]+=(ez-L[el*3+2])*hh*.8}}
+ // low-pass + rate limit in the body frame, then write back
+ let P=e.rxP;if(!P){P=e.rxP=new Float32Array(48);for(let i=0;i<48;i++)P[i]=L[i]}
+ for(let i=0;i<16;i++){const al_=1-Math.exp(-dt/PXTAU[i]),mx=PXVMAX[i]*dt;for(let k=0;k<3;k++){const j=i*3+k;let d=(L[j]-P[j])*al_;if(d>mx)d=mx;else if(d<-mx)d=-mx;if(Math.abs(L[j]-P[j])>1.5)d=L[j]-P[j];P[j]+=d}}
+ for(let i=0;i<16;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2];T[i].set(rx+x*c+z*s,y,rz-x*s+z*c)}}
+{const p0=pose;pose=function(e){if(e.hp<=0||e.cutd||e.tpPh||typeof NOREG!=='undefined'&&NOREG||!e.q||!e.q[3]||e.q[3].y<.42||e.st>=3||e.thrown>0||e.heldT>0||e.hTm>0){if(e.rx){const r=e.rx;if(r.hold>.01)r.hold*=.9}const r0=p0(e);if(e.q&&e.q[3]&&e.q[15]&&e.tg&&e.tg[15]&&e.hp>0&&e.thrown<=0&&e.heldT<=0&&e.hTm<=0){if(e.rx&&e.rx.gu)pxLeash(e,e.rx.gu);else if(e.down>0||e.st>=3||(e.q[3]&&e.q[3].y<.42))pxLeash(e,null,.045)}if(e.q&&e.lw&&(e.hp>0)&&e.thrown<=0&&e.heldT<=0&&e.hTm<=0)pxNeutTg(e);return r0}
+ if(window.PXPOFF)return p0(e);const fl=e.flinch,gh=e.gh;e.flinch=0;e.gh=PXNOGH;try{p0(e)}finally{e.flinch=fl;e.gh=gh}try{const w=e.down>0?0:Math.max(0,Math.min(1,(e.tone-.1)/.35));const T0=w<1?(e.tg0||(e.tg0=e.tg.map(v=>v.clone()))):null;if(T0)for(let i=0;i<16;i++)T0[i].copy(e.tg[i]);pxPoseLayer(e,1/60);if(T0)for(let i=0;i<16;i++)e.tg[i].lerpVectors(T0[i],e.tg[i],w);if(e.rx.gu){pxLeash(e,e.rx.gu);pxNeutTg(e)}else if(e.down>0&&e.hp>0&&e.thrown<=0&&e.heldT<=0&&e.hTm<=0){pxLeash(e,null,.045);pxNeutTg(e)}}catch(x){if(!window.__phxE2){window.__phxE2=1;console.warn('phx pose',x)}}}}
+const PXNOGH=[];
+// pose springs are internal forces: make the target set exert no net horizontal force or yaw torque on the body
+function pxNeutTg(e){if(!e.tg||!e.tg[15]||!e.q||!e.q[15]||!e.lw)return;let W=0,cx=0,cz=0,qx=0,qz=0;for(let i=0;i<16;i++){const w=BK[i]*e.lw[i]+1e-4;W+=w;cx+=w*e.tg[i].x;cz+=w*e.tg[i].z;qx+=w*e.q[i].x;qz+=w*e.q[i].z}cx/=W;cz/=W;qx/=W;qz/=W;
+ for(let i=0;i<16;i++){e.tg[i].x+=qx-cx;e.tg[i].z+=qz-cz}
+ let tq=0,I=0;for(let i=0;i<16;i++){const w=BK[i]*e.lw[i]+1e-4,rx=e.q[i].x-qx,rz=e.q[i].z-qz,fx=e.tg[i].x-e.q[i].x,fz=e.tg[i].z-e.q[i].z;tq+=w*(rx*fz-rz*fx);I+=w*(rx*rx+rz*rz)}
+ if(I>1e-5){const th=-tq/I,c=Math.cos(th),s=Math.sin(th);if(Math.abs(th)>1e-5)for(let i=0;i<16;i++){const x=e.tg[i].x-qx,z=e.tg[i].z-qz;e.tg[i].x=qx+x*c-z*s;e.tg[i].z=qz+x*s+z*c}}}
+// get-up: targets may only lead the body by a growing leash, so a far standing target can never launch the body upward
+function pxLeash(e,G,L0){const L=G?.07+(G.tot||0)*.55:L0;for(let i=0;i<16;i++){const t=e.tg[i],q=e.q[i];let dx=t.x-q.x,dy=t.y-q.y,dz=t.z-q.z;const d=Math.hypot(dx,dy,dz);if(d>L){const k=L/d;t.set(q.x+dx*k,q.y+dy*k,q.z+dz*k)}}}
+// ---- hit reaction: region and direction decide the reaction ----
+function pxHitRx(e,si,t,dir,D,hp0){const r=e.rx||(e.rx=pxRxNew(e));const S=SEG[si],cat=S[4],a=S[0],b=S[1],sn=Math.sin(e.yaw),cs=Math.cos(e.yaw);
+ const pf=dir.x*sn+dir.z*cs,pl=dir.x*cs-dir.z*sn;           // pf>0: pushed forward (shot from behind), pl>0: pushed toward his left
+ const ref=REST[a][0]?a:b,side=REST[ref][0]>0?0:1,sg=side==0?1:-1; // side 0 = left (x>0)
+ const mx=e.hpMax||100,k=Math.min(1.5,Math.max(.14,D/38)),nm=e.name;
+ r.pain+=D/mx*1.1;const lowDmg=D<18;
+ const tol=r.tol;r.hiT=tm;
+ const A={bk:4.2,lat:3.4,tw:5.5,dip:3.2,hw:.9,sh:.9};
+ // generic body push
+ r.bk.v+=-pf*k*A.bk;r.lat.v+=pl*k*A.lat;
+ let holdBase=1.6+Math.min(5,r.pain*5)*tol,fold=0,hands=[8,9],mode=0,nx=0,nz=1,rad=S[2]+.03,dipk=.7,bucks=null;
+ const front=Math.abs(pf)>=Math.abs(pl)?(pf<0?1:-1):0; // 1 front wound, -1 back wound, 0 side
+ if(cat=='head'){r.hwZ.v+=pf*k*A.hw*4;r.hwX.v+=pl*k*A.hw*4;r.bk.v+=-pf*k*2;dipk=.9;fold=.18;mode=1;nx=0;nz=front>0?1:-1;rad=.12;holdBase=1+Math.min(4,r.pain*4)*tol;if(front==0){nx=pl>0?-1:1;nz=0}}
+ else if(cat=='neck'){r.hwZ.v+=pf*k*A.hw*3;r.hwX.v+=pl*k*A.hw*3;dipk=.8;fold=.2;mode=1;nz=front>=0?1:-1;rad=.07}
+ else if(cat=='torso'){const ch=si==2;fold=ch?.34:.62;dipk=ch?.8:1.3;r.tw.v+=-pf*(pl>0?-1:1)*.2;nz=front>0?1:front<0?-1:0;nx=front==0?(pl>0?-1:1):0;if(front<0){fold=.1;r.bk.v+=-pf*k*2.2}} // from behind: arch and stumble forward, little fold
+ else if(cat=='arm'){r.shX[side].v+=pl*k*A.sh*1.1;r.shZ[side].v+=pf*k*A.sh*1.3;r.shY[side].v+=.4*k;r.tw.v+=sg*(-pf)*k*A.tw;r.lat.v+=-sg*.3*k;hands=[9-side];fold=.12;dipk=.5;nz=0;nx=sg;rad=S[2]+.04;holdBase*=.9;
+  // the opposite hand clamps the wound on the arm
+  }
+ else if(cat=='pelvis'||cat=='leg'){const sd=side;dipk=.9+k*.5;bucks=[sd];r.buckT[sd]=Math.min(1.2,.35+k*.75);r.limp=Math.min(3,r.limp+.8+k);r.limpS=sd;r.lat.v+=-sg*.5*k;fold=cat=='pelvis'?.34:.3+Math.min(.3,k*.2);
+  r.buck[sd].v+=1.6*k;nz=front<0?-1:1;nx=front==0?(pl>0?-1:1):0;hands=cat=='leg'?[8,9]:[8,9];rad=S[2]+.03;holdBase=2+Math.min(5,r.pain*5)*tol}
+ if(cat=='torso'||cat=='pelvis'){r.shY[0].v+=.5*k;r.shY[1].v+=.5*k}
+ if(lowDmg&&Math.random()<.28){holdBase*=1.7}
+ r.dip.v+=dipk*k*A.dip;
+ r.foldT=Math.max(r.foldT*.6,fold*Math.min(1.2,.5+k));
+ if(e.gn&&!e.drop&&hands.length>1){if(Math.random()<.4){try{dropG(e)}catch(x){}}else hands=[8]}
+ r.holdT=Math.max(r.holdT*.5,holdBase);r.holdW={a,b,t:t,nx,nz,r:rad,hands,mode};
+ // body twist from off-centre hit (side of body)
+ if(cat=='torso'||cat=='pelvis'){}
+ e.rxPf=pf;e.rxPl=pl}
+{const h0=hurt;hurt=function(e,si,t,dir,dmg){const hp0=e.hp,was=hp0>0;const r=h0.apply(this,arguments);if(was&&e.hp>0&&!e.cutd&&!e.tpPh){try{pxHitRx(e,si,t,dir,Math.max(2,hp0-e.hp),hp0)}catch(x){console.warn('phx hit',x)}}return r}}
+
+// ======================= PART B: ground, throws, get-up, yaw, anti-spin =======================
+const pxWrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+function pxYaw(e,h,y0){let d=pxWrap(e.yaw-y0);if(Math.abs(d)<1e-6)return;const r=e.rx;
+ let mx=7;if(e.thrown>0||e.heldT>0||e.hTm>0||e.blast>.4)return;
+ if(e.hp<=0)mx=1.2;else if(e.down>0||e.tone<.4||e.st==3)mx=.9;else if(e.bl>.4||(e.kn||0)>.3||e.st==2)mx=1.6;else if(e.flinch>0||(r&&r.hold>.15)||e.st==1)mx=3.2;
+ mx*=h;if(Math.abs(d)>mx)e.yaw=y0+Math.sign(d)*mx}
+// remove vertical-axis spin of a body that is lying/sitting on the ground (nothing is spinning it)
+function pxSpin(e,h){if(e.thrown>0||e.blast>.3||e.heldT>0||e.hTm>0||e.cutd)return;const q=e.q,p=e.pv,c=e.com;if(q[3].y>.55||q[2].y>.8)return;
+ let sx=0,sz=0;for(let i=0;i<16;i++){sx+=q[i].x;sz+=q[i].z}sx/=16;sz/=16;let num=0,den=0;
+ for(let i=0;i<16;i++){const rx=q[i].x-sx,rz=q[i].z-sz,vx=q[i].x-p[i].x,vz=q[i].z-p[i].z;num+=rx*vz-rz*vx;den+=rx*rx+rz*rz}if(den<1e-4)return;const w=-num/den,lim=(e.hp>0?1.1:.7)*h;
+ if(Math.abs(w)>lim){const ex=w-Math.sign(w)*lim;for(let i=0;i<16;i++){const rx=q[i].x-sx,rz=q[i].z-sz;p[i].x+=ex*rz;p[i].z-=ex*rx}}}
+// ---- staged get-up: lie -> hands and knees -> kneel -> stand, with slow / failed attempts when badly hurt ----
+function pxGuStart(e,r){const mx=e.hpMax||100,hf=Math.max(0,Math.min(1,e.hp/mx)),sev=Math.max(0,Math.min(1.4,1-hf+r.pain*.35));const rnd=Math.random;
+ const slow=sev>.5&&rnd()<.7||rnd()<.1,m=1+sev*.9+(slow?.6:0);
+ r.gu={ph:0,t:0,m,d:[.35+rnd()*.5+sev*.5,(.8+rnd()*.4)*m,(.55+rnd()*.35)*m,(.7+rnd()*.35)*m],fail:slow&&sev>.45&&rnd()<.75?(rnd()<.5?1:2):0,tries:0,failT:0,roll:0,lean:0}}
+function pxGu(e,h,r){const g=r.gu;
+ if(e.hp<=0||e.cutd||e.st>=2||e.heldT>0||e.hTm>0){if(g){r.gu=null;e.kn=0}r.wd=false;return}
+ const dwn=(e.down>0||e.thrown>0||e.blast>.3)&&e.q[3].y<.85;
+ if(!g){if(r.wd&&e.down<=0&&e.thrown<=0&&e.blast<=.3&&e.q[3].y<.7&&e.st<2){pxGuStart(e,r)}r.wd=dwn;if(!r.gu)return}
+ const G=r.gu;G.t+=h;const u=Math.min(1,G.t/G.d[G.ph]),sm=u*u*(3-2*u);G.tot=(G.ph+sm)/4;
+ if(G.failT>0){G.failT-=h;e.tone=Math.min(e.tone,.05);e.bl+=(0-e.bl)*Math.min(1,h*5);e.kn=(e.kn||0)*(1-Math.min(1,h*4));if(G.failT<=0){G.ph=1;G.t=0;G.m*=1.3;G.d[1]*=1.3;G.d[2]*=1.3}return}
+ let tc=1,bl=null,kn=0,lean=0;
+ if(G.ph==0){tc=.05;bl=0;
+  // lying face-up: roll toward one side first
+  G.roll=1;
+  if(u>=1){G.ph=1;G.t=0}}
+ else if(G.ph==1){tc=.05+.5*sm;bl=1;lean=.0;if(u>=1){if(G.fail==1&&G.tries==0){G.tries=1;G.failT=.7+Math.random()*.6;G.fail=0;G.t=0;note&&0;return}G.ph=2;G.t=0}}
+ else if(G.ph==2){tc=.5+.2*sm;bl=1-sm;kn=sm;lean=.25;if(u>=1){if(G.fail==2&&G.tries==0){G.tries=1;G.failT=.8+Math.random()*.7;G.fail=0;G.t=0;return}G.ph=3;G.t=0}}
+ else{tc=.7+.3*sm;bl=0;kn=1-sm;lean=.25*(1-sm);if(u>=1){r.gu=null;e.kn=0;return}}
+ e.tone=Math.min(e.tone,tc);if(bl!==null)e.bl=bl;e.kn=kn;G.lean=lean;if(G.ph>=1)e.down=Math.min(e.down,0)}
+function pxCom(e){let x=0,y=0,z=0;for(let i=0;i<16;i++){x+=e.q[i].x;y+=e.q[i].y;z+=e.q[i].z}return{x:x/16,y:y/16,z:z/16}}
+// ---- internal corrections (joint limits, limb collisions) must not translate or spin the body: remove their net rigid motion ----
+const PXSN=new Float32Array(48);
+function pxSnap(e){for(let i=0;i<16;i++){const q=e.q[i];PXSN[i*3]=q.x;PXSN[i*3+1]=q.y;PXSN[i*3+2]=q.z}}
+function pxNeutral(e,fy){let tx=0,ty=0,tz=0;for(let i=0;i<16;i++){const q=e.q[i];tx+=q.x-PXSN[i*3];ty+=q.y-PXSN[i*3+1];tz+=q.z-PXSN[i*3+2]}tx/=16;ty/=16;tz/=16;
+ let cx=0,cz=0;for(let i=0;i<16;i++){cx+=PXSN[i*3];cz+=PXSN[i*3+2]}cx/=16;cz/=16;let num=0,den=0;
+ for(let i=0;i<16;i++){const q=e.q[i],rx=PXSN[i*3]-cx,rz=PXSN[i*3+2]-cz,dx=q.x-PXSN[i*3]-tx,dz=q.z-PXSN[i*3+2]-tz;num+=rx*dz-rz*dx;den+=rx*rx+rz*rz}
+ const w=den>1e-4?num/den:0;if(Math.abs(tx)+Math.abs(tz)+Math.abs(w)<1e-7&&Math.abs(ty)<1e-7)return;
+ for(let i=0;i<16;i++){const q=e.q[i],p=e.pv[i],rx=PXSN[i*3]-cx,rz=PXSN[i*3+2]-cz,ax=tx-w*rz,az=tz+w*rx;q.x-=ax;q.z-=az;p.x-=ax;p.z-=az;if(fy){q.y-=ty;p.y-=ty;if(q.y<PR[i]){p.y+=PR[i]-q.y;q.y=PR[i]}}}}
+// the original joint limits are internal too: no net push or spin
+{const lim0=limits,B=new Float32Array(48);limits=function(e){if(window.PXOFF||window.PXLOFF||e.tpPh||e.cutd||!e.q)return lim0.apply(this,arguments);
+ for(let i=0;i<16;i++){const q=e.q[i];B[i*3]=q.x;B[i*3+1]=q.y;B[i*3+2]=q.z}const r=lim0.apply(this,arguments);
+ PXSN.set(B);pxNeutral(e,e.hp<=0||e.down>0||e.q[3].y<.55||e.thrown>0);
+ // my body constraints run inside the same solver loop so everything converges together (no per-frame fight)
+ e.__li=((e.__li|0)+1)%6;if((e.__li==2||e.__li==5)&&!window.PXCOFF&&!window.PXPOST){pxSnap(e);PXQO=!window.PXTELE;try{phxCon(e)}finally{PXQO=false}if(!window.PXNOFF)pxNeutral(e,e.hp<=0||e.down>0||e.q[3].y<.55||e.thrown>0)}return r}}
+// ---- position-level Coulomb friction on floor contacts: constraint / pose / collision corrections can no longer drag a body over the floor ----
+const PXFS=.0032,PXFK=.0021;
+function pxFric(e,h){const Q0=e.q0;if(!Q0||e.cutd||e.thrown>0||e.blast>.25||e.heldT>0||e.hTm>0||e.fly||window.PXFOFF)return 0;
+ const lying=e.hp<=0||e.down>0||e.st>=2||e.q[3].y<.55||e.bl>.6||(e.rx&&e.rx.gu);if(!lying)return 0;let n=0;
+ for(let i=0;i<16;i++){const q=e.q[i],p=e.pv[i];if(q.y>PR[i]+.03)continue;const dx=q.x-Q0[i].x,dz=q.z-Q0[i].z,d=Math.hypot(dx,dz);if(d<1e-7)continue;n++;
+  if(d<PXFS){q.x=Q0[i].x;q.z=Q0[i].z;p.x=q.x;p.z=q.z}
+  else{const k=(d-PXFK)/d,vx=q.x-p.x,vz=q.z-p.z;q.x=Q0[i].x+dx*k;q.z=Q0[i].z+dz*k;p.x=q.x-vx*k;p.z=q.z-vz*k}}
+ return n}
+// ---- writhing in pain: occasional limb-driven motions (knee drawn up, hand to the wound, foot kick, head turn, gentle roll) ----
+function pxWrithe(e,h,r){if(e.hp<=0||e.ko||e.cutd||e.thrown>0||e.blast>.3||e.heldT>0||e.hTm>0||r.gu||!(e.down>0||e.st>=3)||e.q[3].y>.5||window.PXWOFF)return;
+ r.wrT=(r.wrT===undefined?.4:r.wrT)-h;if(r.wrT>0)return;const sev=Math.max(0,Math.min(1,1-e.hp/(e.hpMax||100))),Rn=Math.random;
+ r.wrT=(.45+Rn()*1.1)*(1.5-sev*.7)*(1+(r.tol||1)*.2);const s=Rn()<.5?0:1,q=e.q,p=e.pv,a=Rn(),m=.011+.01*sev;
+ const imp=(j,tx,ty,tz,k)=>{const dx=tx-q[j].x,dy=ty-q[j].y,dz=tz-q[j].z,d=Math.hypot(dx,dy,dz)||1;p[j].x-=dx/d*k;p[j].y-=dy/d*k*.6;p[j].z-=dz/d*k};
+ if(a<.28){imp(12+s,q[2].x,q[2].y+.2,q[2].z,m*1.1);imp(14+s,q[3].x,q[3].y+.15,q[3].z,m*.5)}                       // draw a knee up
+ else if(a<.52){imp(8+s,q[2].x,q[2].y,q[2].z,m*1.2);imp(6+s,q[2].x,q[2].y,q[2].z,m*.5)}                              // hand toward the torso / wound
+ else if(a<.7){const an=Rn()*6.283;p[14+s].x-=Math.cos(an)*m;p[14+s].z-=Math.sin(an)*m;p[14+s].y-=m*.5;p[12+s].y-=m*.3}   // foot kick
+ else if(a<.84){const an=Rn()*6.283;p[0].x-=Math.cos(an)*m*.8;p[0].z-=Math.sin(an)*m*.8;p[0].y-=m*.3}               // head turns
+ else{e.rolT=Math.max(e.rolT||0,.3);e.rs=Rn()<.5?1:-1}}                                                           // slow roll
+// ---- weapon: never through the body. While a hand clutches a wound or the NPC is on the ground the gun hangs from the free hand, pointing away ----
+const pxQ1=new T.Quaternion(),pxQ2=new T.Quaternion(),pxD3=new T.Vector3();
+{const dr0=draw;draw=function(e){dr0.apply(this,arguments);try{
+ if(!e.rx||e.hp<=0||!e.gn||e.drop||!e.gun||!e.q||!e.q[15]||e.cutd||window.PXGOFF)return;const r=e.rx,lying=e.q[3].y<.6&&(e.down>0||e.st>=2||e.thrown>0||e.blast>0||r.gu);
+ let w=Math.max(Math.min(1,r.hold||0),lying?1:0);const hh=r.holdW&&r.holdW.hands||[8,9];if(w<.02)return;
+ let f=9;const c8=hh.includes(8)&&(r.hold>.05),c9=hh.includes(9)&&(r.hold>.05);if(c9&&!c8)f=8;else if(c8&&!c9)f=9;else{pxFrame(e);const t=e.q[2];f=e.q[8].distanceToSquared(t)>e.q[9].distanceToSquared(t)?8:9}
+ const H=e.q[f],El=e.q[f-2];pxD3.subVectors(H,El);if(pxD3.lengthSq()<1e-6)return;pxD3.normalize();
+ if(!lying&&pxFrame(e)){const sn=Math.sin(e.yaw),cs=Math.cos(e.yaw);const ox=H.x-(e.q[2].x+e.q[3].x)*.5,oz=H.z-(e.q[2].z+e.q[3].z)*.5,ol=Math.hypot(ox,oz)||1;pxD3.set(sn*.5+ox/ol*.55,-.7,cs*.5+oz/ol*.55).normalize()}
+ const g=e.gun;pxQ1.copy(g.quaternion);pxQ2.setFromUnitVectors(ZZ,pxD3);pxQ1.slerp(pxQ2,w);g.quaternion.copy(pxQ1);
+ const op=g.position;op.lerp(pxD3.clone().multiplyScalar(.2).add(H),w)}catch(x){}}}
+// ---- one post-step pipeline: yaw rate, get-up, flight keep-alive, spin removal, joint limits ----
+{const st0=stepE;stepE=function(e,h){if(e.tpPh||window.PXOFF)return st0.apply(this,arguments);const y0=e.yaw,r=e.rx||(e.rx=pxRxNew(e));const DG=window.PXDG,c0=DG?pxCom(e):null;const res=st0.apply(this,arguments);const c1=DG?pxCom(e):null;
+ try{pxYaw(e,h,y0);pxGu(e,h,r);if(e.down>0||e.tone<.4||e.q[3].y<.62||e.thrown>0||e.blast>.3||r.gu)e.stT=0;if(r.gu){e.gT=Math.max(e.gT,.12);e.wk=Math.max(e.wk,.25)}
+  if(e.fly){e.flyT=(e.flyT||0)+h;let sp=0;for(let i=0;i<16;i++)sp+=Math.hypot(e.q[i].x-e.pv[i].x,e.q[i].z-e.pv[i].z);sp/=16;if(e.flyT<7&&(sp>.014||e.q[3].y>.5)&&e.hp>0){e.thrown=Math.max(e.thrown,.25);e.tone=Math.min(e.tone,.1);e.down=Math.max(e.down,.3)}else{e.fly=0;e.thrown=0;e.down=Math.min(e.down,.2)}}
+  const c2=DG?pxCom(e):null;pxWrithe(e,h,r);pxSpin(e,h);const c3=DG?pxCom(e):null;if(!window.PXCOFF&&window.PXPOST){pxSnap(e);phxCon(e);if(!window.PXNOFF)pxNeutral(e,e.hp<=0||e.down>0||e.q[3].y<.55||e.thrown>0)}pxFric(e,h);if(DG){const c4=pxCom(e),d=DG.of(e);d.n++;d.st0+=Math.hypot(c1.x-c0.x,c1.z-c0.z);d.stV+=(c1.y-c0.y);d.gu+=Math.hypot(c2.x-c1.x,c2.z-c1.z);d.sp+=Math.hypot(c3.x-c2.x,c3.z-c2.z);d.con+=Math.hypot(c4.x-c3.x,c4.z-c3.z);d.conY+=(c4.y-c3.y);d.conV+=(c4.y-c3.y)}}catch(x){if(!window.__phxE){window.__phxE=1;console.warn('phx post',x)}}return res}}
+
+// ---- flinch / duck at nearby gunfire and blasts (never at their own shots) ----
+{const ev0=evt;evt=function(k,p,byP){const r=ev0.apply(this,arguments);
+ if(k==='shot'&&p&&window.E&&!window.PXOFF)try{for(const e of E){if(e.hp<=0||e.cutd||e.tpPh||e.st>=3||e.heldT>0||e.hTm>0||e.thrown>0||e.down>0||!e.rx||!e.root)continue;
+  const d=Math.hypot(e.root.x-p.x,e.root.z-p.z);if(d<1.2||d>24)continue;const rx=e.rx;if((rx.stlT||0)>tm)continue;
+  const k_=Math.min(1,(1-d/24)*(1.1+Math.random()*.5));rx.stlT=tm+.35;
+  rx.startle.v+=5.5*k_;rx.dip.v-=(.6+Math.random()*.8)*k_;rx.fold.v+=(1.2+Math.random())*k_*(d<9?1:.5);rx.hwX.v+=(Math.random()-.5)*2*k_}}catch(x){}
+ return r}}
+
+// ======================= Physics debug overlay (F8): skeleton coloured by speed, floor contacts, centre of mass, joint-limit hot spots =======================
+{let on=false,ls=null,pt=null,cm=null;const MAXN=40,LP=[[0,1],[1,2],[2,3],[4,5],[1,4],[1,5],[4,6],[6,8],[5,7],[7,9],[3,10],[3,11],[10,12],[12,14],[11,13],[13,15],[10,11]];
+ function mk(){const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(MAXN*LP.length*6),3));g.setAttribute('color',new T.BufferAttribute(new Float32Array(MAXN*LP.length*6),3));g.setDrawRange(0,0);
+  ls=new T.LineSegments(g,new T.LineBasicMaterial({vertexColors:true,depthTest:false,transparent:true}));ls.frustumCulled=false;ls.renderOrder=9999;
+  const g2=new T.BufferGeometry();g2.setAttribute('position',new T.BufferAttribute(new Float32Array(MAXN*17*3),3));g2.setAttribute('color',new T.BufferAttribute(new Float32Array(MAXN*17*3),3));g2.setDrawRange(0,0);
+  pt=new T.Points(g2,new T.PointsMaterial({size:9,sizeAttenuation:false,vertexColors:true,depthTest:false}));pt.frustumCulled=false;pt.renderOrder=10000;sc.add(ls);sc.add(pt)}
+ addEventListener('keydown',ev=>{if(ev.code==='F8'){ev.preventDefault();on=!on;if(!ls)mk();ls.visible=pt.visible=on;try{note('Physics debug '+(on?'ON (F8)':'OFF'))}catch(x){}}});
+ const i0=iFrame;iFrame=function(){const r=i0.apply(this,arguments);if(on&&ls){try{
+  const pa=ls.geometry.attributes.position.array,ca=ls.geometry.attributes.color.array,pp=pt.geometry.attributes.position.array,pc=pt.geometry.attributes.color.array;let n=0,m=0;
+  for(const e of E){if(n>=MAXN||!e.q||!e.q[15]||!e.pv)continue;const dx=e.root.x-cam.position.x,dz=e.root.z-cam.position.z;if(dx*dx+dz*dz>900)continue;n++;
+   for(const [a,b] of LP){const sa=Math.min(1,Math.hypot(e.q[a].x-e.pv[a].x,e.q[a].y-e.pv[a].y,e.q[a].z-e.pv[a].z)*14),sb=Math.min(1,Math.hypot(e.q[b].x-e.pv[b].x,e.q[b].y-e.pv[b].y,e.q[b].z-e.pv[b].z)*14),o=(m++)*6;
+    pa[o]=e.q[a].x;pa[o+1]=e.q[a].y;pa[o+2]=e.q[a].z;pa[o+3]=e.q[b].x;pa[o+4]=e.q[b].y;pa[o+5]=e.q[b].z;ca[o]=sa;ca[o+1]=1-sa*.7;ca[o+2]=1-sa;ca[o+3]=sb;ca[o+4]=1-sb*.7;ca[o+5]=1-sb}}
+  ls.geometry.setDrawRange(0,m*2);ls.geometry.attributes.position.needsUpdate=true;ls.geometry.attributes.color.needsUpdate=true;
+  let k=0;for(const e of E){if(k>=MAXN*17||!e.q||!e.q[15])continue;const dx=e.root.x-cam.position.x,dz=e.root.z-cam.position.z;if(dx*dx+dz*dz>900)continue;
+   for(let i=0;i<16;i++){if(e.q[i].y<PR[i]+.03){const o=k*3;pp[o]=e.q[i].x;pp[o+1]=e.q[i].y;pp[o+2]=e.q[i].z;pc[o]=1;pc[o+1]=.85;pc[o+2]=.1;k++}}
+   const c=pxCom(e),o=k*3;pp[o]=c.x;pp[o+1]=c.y;pp[o+2]=c.z;pc[o]=1;pc[o+1]=.1;pc[o+2]=.9;k++}
+  pt.geometry.setDrawRange(0,k);pt.geometry.attributes.position.needsUpdate=true;pt.geometry.attributes.color.needsUpdate=true}catch(x){}}return r}}
 
 
 function loop(now){requestAnimationFrame(loop);const rdt=Math.min((now-last)/1000,.05),dt=rdt*TS*(paused||tpFrozen()?0:PW.wh?.1:1),wdt=(PW.act===1||tpFrozen())?0:dt;WDT=wdt;last=now;tm+=wdt;dashStep(paused?0:rdt);ws.forEach(s=>s.r=999);ws[5].a=3;
