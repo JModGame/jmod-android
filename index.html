@@ -33,7 +33,7 @@ canvas{display:block}
 <div id="info" class="h">WASD move · Shift sprint · C crouch · Space jump · LMB fire · RMB aim · R reload · G grenade (hold to cook)<br>1–8 weapons (8 Controller) · Q spawner (hold: spawn menu) · P spawn · N clear all · Z undo · E interact · Shift+Q/E lean<br>V hold: teleport (Shift+mouse turns it) · T slow-mo · 0 NPC reasoning · Enter menu</div>
 <div id="st" class="h"></div><div id="log" class="h"></div><div id="hp" class="h"></div><div id="ammo" class="h"></div>
 <div id="pm" style="display:none;position:fixed;inset:0;background:#000c;align-items:center;justify-content:center;flex-direction:column;gap:12px;font-size:15px;z-index:5"></div>
-<div id="ov"><div><b>Choose Graphics Mode</b><br><br><div class="gqw"><button class="gq" data-q="0"><span class="gt">Basic Graphics</span><small>Fast and light. Runs on anything.</small></button><button class="gq" data-q="1"><span class="gt">High Quality</span><small>Detailed faces, accurate weapons, bloom, HDR lighting, volumetric muzzle flashes, 3D blood. Wants a decent GPU.</small></button></div></div></div>
+<div id="ov"><div><b>Choose Graphics Mode</b><br><br><div class="gqw"><button class="gq" data-q="0"><span class="gt">Basic Graphics</span><small>Fast and light. Runs on anything.</small></button><button class="gq" data-q="1"><span class="gt">Medium Graphics</span><small>Detailed faces, accurate weapons, bloom, HDR lighting, volumetric muzzle flashes, 3D blood. Wants a decent GPU.</small></button></div></div></div>
 <script>/**
  * @license
  * Copyright 2010-2021 Three.js Authors
@@ -1133,7 +1133,7 @@ function setGfx(on){on=!!on;HQ=on;
  for(const e of E){if(on)hqDress(e);else hqStrip(e)}
  tl.visible=!on;bdm.visible=on;if(!on){for(const m of TRS)m.visible=false;vfs.visible=false;hqClear()}
  if(on){if(CMPS==2)hqTM(T.NoToneMapping);else hqLoadPost()}else hqTM(T.ACESFilmicToneMapping);
- document.querySelectorAll('#ov .gq').forEach(b=>b.classList.toggle('on',(b.dataset.q=='1')==on));note(on?'Graphics: High Quality':'Graphics: Basic')}
+ document.querySelectorAll('#ov .gq').forEach(b=>b.classList.toggle('on',(b.dataset.q=='1')==on));note(on?'Graphics: Medium':'Graphics: Basic')}
 const HGLV=mat(0x16171a,.72,.05),HSLV=mat(0x3d4630,.95),HCUF=mat(0x0e0f11,.8);
 function hqHand(g,x,y,z){const sd=x>.01?1:0;hsp(g,.04,x,y,z,HGLV,.95,.85,1.3);
  for(let k=0;k<4;k++)hcy(g,.0105,.0095,.05,x+(k-1.5)*.0135,y+.012,z-.05-(k==0||k==3?.005:0),HGLV,8);
@@ -2053,9 +2053,9 @@ function botMove(e,h){e.gT2=(e.gT2||0)-h;if(e.gT2<=0){e.gT2=1+R()*1.2;gmGoal(e)}
 // ---- per-frame match logic ----
 function gmTick(dt){if(!GM.on||GM.over||paused||dt<=0)return;GM.t+=dt;GM.msgT-=dt;if(GM.ban){GM.ban.tm-=dt;if(GM.ban.tm<=0)GM.ban=null}
  // bot respawn / corpse cleanup
- for(let i=GM.bots.length-1;i>=0;i--){const e=GM.bots[i];if(e.hp>0&&(e.st>=3||e.ko)&&GM.mode!='sb'){die(e,tm2.set(0,0,0),0);continue}if(e.hp<=0&&GM.mode!='to'){e.rsT=(e.rsT==null?GM.rs:e.rsT)-dt;if(e.rsT<=0&&!(e.heldT>0)){const ix=E.indexOf(e);if(ix>=0){sc.remove(e.g);E.splice(ix,1)}GM.bots.splice(i,1);const sc0=e.score;const nb=gmBot(e.team,e.gmi);nb.score=sc0}}}
- const m=GM.mode;if(m=='to'&&GM.rdone){GM.pend-=dt;if(GM.pend<=0){if(GM.pf){GM.fin=1;GM.pf=0;const w=GM.rw[0]>GM.rw[1]?0:GM.rw[1]>GM.rw[0]?1:-3;gmWin(w,'match '+GM.rw[0]+' – '+GM.rw[1])}else gmNextRound()}return}
- if(m=='to'){GM.rt-=dt;const al=[0,0];for(const e of GM.bots)if(e.hp>0&&e.team<2)al[e.team]++;if(!P.out&&!pd&&P.hp>0&&P.team!=null)al[P.team]++;const armed=GM.sites.some(s=>s.st==2);if(GM.rt<=0&&!armed)return gmWin(1-GM.att,'time expired');if(GM.t>2.5||GM.rnd>1){if(!al[GM.att]&&!armed)return gmWin(1-GM.att,'attackers eliminated');if(!al[1-GM.att])return gmWin(GM.att,'defenders eliminated')}}
+ for(let i=GM.bots.length-1;i>=0;i--){const e=GM.bots[i];if(e.hp>0&&(e.st>=3||e.ko)&&GM.mode!='sb'){die(e,tm2.set(0,0,0),0);continue}if(e.hp<=0&&(GM.mode!='to'||GM.cfg.resp==1)){e.rsT=(e.rsT==null?GM.rs:e.rsT)-dt;if(e.rsT<=0&&!(e.heldT>0)){const ix=E.indexOf(e);if(ix>=0){sc.remove(e.g);E.splice(ix,1)}GM.bots.splice(i,1);const sc0=e.score;const nb=gmBot(e.team,e.gmi);nb.score=sc0}}}
+ const m=GM.mode;if(m=='to'&&GM.rdone){GM.pend-=dt;if(GM.pend<=0){if(GM.pf){GM.fin=1;GM.pf=0;const w=GM.rw[0]>GM.rw[1]?0:GM.rw[1]>GM.rw[0]?1:-3;gmWin(w,'match '+GM.rw[0]+' – '+GM.rw[1])}else gmNextScreen()}return}
+ if(m=='to'){GM.rt-=dt;const al=[0,0];for(const e of GM.bots)if(e.hp>0&&e.team<2)al[e.team]++;if(!P.out&&!pd&&P.hp>0&&P.team!=null)al[P.team]++;const armed=GM.sites.some(s=>s.st==2);if(GM.rt<=0&&!armed)return gmWin(1-GM.att,'time expired');if(GM.cfg.resp!=1&&(GM.t>2.5||GM.rnd>1)){if(!al[GM.att]&&!armed)return gmWin(1-GM.att,'attackers eliminated');if(!al[1-GM.att])return gmWin(GM.att,'defenders eliminated')}}
  if(m=='ctf')gmItems(dt,false);else if(m=='cc')gmPosts(dt);else if(m=='to'){const t=GM.ob.t;if(t=='carry')gmItems(dt,true);else if(t=='plant')gmSites(dt);else gmTgts(dt)}
  else if(m=='dm'){const pl=GM.cfg.pts;if(pl>0){if(GM.tm){for(let t=0;t<2;t++)if(GM.sc[t]>=pl)return gmWin(t,'point limit')}else{if(GM.sc[0]>=pl)return gmWin(-1,'point limit');for(const e of GM.bots)if(e.score>=pl)return gmWin(-2,'point limit',e)}}}
  const tl=GM.cfg.time;if(tl>0&&GM.t>=tl){if(m=='dm'||m=='ctf'||m=='cc'){return gmTimeUp()}}
@@ -4383,7 +4383,7 @@ const OPD=document.createElement('div');OPD.id='op';document.body.appendChild(OP
 function mmItem(t,f,cur){const b=mkEl('button','mi'+(cur?' cur':''),t);b.onclick=ev=>{ev.stopPropagation();f()};return b}
 function mmRender(){MMD.innerHTML='';const mo=mkEl('div','mo');
  if(JM.step=='main'){mo.append(mmItem('Start Game',()=>{JM.step='gfx';mmRender()}),mmItem('Options',()=>opOpen('mm')))}
- else{mo.append(mkEl('div','mh','Select graphics'),mmItem('Basic Graphics',()=>mmGfx(false),!HQ),mmItem('High Quality',()=>mmGfx(true),HQ&&!ULT),mmItem('Ultra',()=>mmGfx(2),ULT));const b=mkEl('button','mb2','← Back');b.onclick=()=>{JM.step='main';mmRender()};mo.append(b)}
+ else{mo.append(mkEl('div','mh','Select graphics'),mmItem('Basic Graphics',()=>mmGfx(false),!HQ),mmItem('Medium Graphics',()=>mmGfx(true),HQ&&!ULT),mmItem('High Graphics',()=>mmGfx(2),ULT));const b=mkEl('button','mb2','← Back');b.onclick=()=>{JM.step='main';mmRender()};mo.append(b)}
  MMD.append(mo,mkEl('div','ver','Version 0.2'+(BUILD_ANDROID?(()=>{try{return PADAND?' · Android':' · Web'}catch(x){return ' · Android'}})():'')+(BUILD_NUM?' · build '+BUILD_NUM:'')))}
 function mmShow(){GM.started=false;gfxSel=true;JM.step='main';paused=true;playing=false;fire=false;try{document.exitPointerLock()}catch(x){}for(const k in keys)keys[k]=0;$('pm').style.display='none';$('ov').style.display='none';sm.style.display='none';try{hideLS()}catch(x){}OPD.style.display='none';mmRender();MMD.style.display='block'}
 function mmGfx(on){gfxSel=true;gfxPick(on);GM.booted=true;MMD.style.display='none';openLS()}
@@ -4395,7 +4395,7 @@ function opBuild(){OPD.innerHTML='';const c=mkEl('div','oc'),h=mkEl('div','oh');
  const chip=(r,t,f,on)=>{const b=mkEl('button','ch'+(on?' on':''),t);b.onclick=()=>{f();opBuild()};r.append(b)};
  let r=sec('Gameplay');[['Enemy health bars','hb'],['Damage indicators','dn'],['Friendly fire (team modes)','ff']].forEach(([t,k])=>chip(r,t+': '+(opt[k]?'ON':'OFF'),()=>{opt[k]=!opt[k]},opt[k]));
  [['Crouch toggle (off: hold C)','ct'],['Aim toggle (off: hold right mouse)','at'],['Ambient level sounds','am']].forEach(([t,k])=>chip(r,t+': '+(opt[k]?'ON':'OFF'),()=>{opt[k]=!opt[k]},opt[k]));
- r=sec('Graphics','High Quality: detailed faces and weapons, bloom and HDR lighting, 3D tracers, shell casings, impact decals and blood droplets. Needs a decent GPU.');[['Basic Graphics',0],['High Quality',1],['Ultra',2]].forEach(([t,v])=>chip(r,t,()=>gfxPick(v),v==2?ULT:v==1?(HQ&&!ULT):!HQ));
+ r=sec('Graphics','Medium Graphics: detailed faces and weapons, bloom and HDR lighting, 3D tracers, shell casings, impact decals and blood droplets. Needs a decent GPU.');[['Basic Graphics',0],['Medium Graphics',1],['High Graphics',2]].forEach(([t,v])=>chip(r,t,()=>gfxPick(v),v==2?ULT:v==1?(HQ&&!ULT):!HQ));
  r=sec('Blood','Extra: more blood effects, and splatters on floors and walls for 10 seconds.');['Off','Normal','Extra'].forEach((t,i)=>chip(r,t,()=>{opt.bl=i},opt.bl==i));
  r=sec('NPC difficulty',DFD[opt.df]);DF.forEach((d,i)=>chip(r,d.n,()=>{opt.df=i},opt.df==i));
  r=sec('NPC Resilience',RSLD[opt.rs||0]);RSL.forEach((t,i)=>chip(r,t,()=>{opt.rs=i},(opt.rs||0)==i));
@@ -6260,7 +6260,7 @@ function vrAdd(hx,hz,yaw,o={}){const w=o.w||5,l=o.l||9,h=o.h||2.3;let found=null
  // solid stepped collision under the ramp surface (players, NPCs and props walk up it; vehicles ignore these via .rp)
  {const N=Math.ceil(h/.26),sn=vehSin(yaw),cs=vehCos(yaw),al=Math.abs(sn)>.5;for(let k=0;k<N;k++){const tc=(k+.5)*l/N,off=tc-l/2,len=l/N;COL.push({x:x+sn*off,z:z+cs*off,hw:al?len/2:w/2,hd:al?w/2:len/2,h:h*(k+1)/N,rp:1,sa:.5})}}}
 function vrBuild(n){for(const r of VRAMP)sc.remove(r.g);VRAMP.length=0;
- const L={0:[[16,-24,0],[-22,-34,Math.PI/2]],33:[[0,-70,0],[40,10,Math.PI]]}[n];if(!L)return;
+ const L={0:[[16,-24,0],[-22,-34,Math.PI/2]]}[n];if(!L)return;
  for(const[x,z,yw]of L)vrAdd(x,z,yw)}
 
 // ---------- Sewers: toxic sludge channel (hurts only when submerged) ----------
@@ -7461,7 +7461,7 @@ for(const ev of['pointerdown','keydown','touchstart'])addEventListener(ev,()=>{f
 
 
 // ===== Controller (gamepad) layer + handheld performance =====
-var BUILD_ANDROID=true;var BUILD_NUM=68;   // pgj flips this to true for the Android build
+var BUILD_ANDROID=true;var BUILD_NUM=69;   // pgj flips this to true for the Android build
 var PADF=0,PADR=0,PADT=0,PADS=0;   // analog move inputs read by the main loop / vehicle code
 const PADAND=/Android/i.test(navigator.userAgent)||/[?&]perf=1/.test(location.search);
 if(opt.pls===undefined)opt.pls=1;if(opt.pas===undefined)opt.pas=true;if(opt.prm===undefined)opt.prm=true;
@@ -7501,7 +7501,7 @@ function padRumble(ms,s,w){try{if(opt.prm===false||!PD.gp)return;const a=PD.gp.v
 const PC=document.createElement('div');PC.id='padCur';PC.innerHTML='<svg width="30" height="30" viewBox="0 0 30 30"><defs><linearGradient id="pcg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fc7d6"/><stop offset="1" stop-color="#5be36e"/></linearGradient></defs><circle cx="15" cy="15" r="11" fill="rgba(6,24,30,.35)" stroke="#04141a" stroke-width="5.5"/><circle cx="15" cy="15" r="11" fill="none" stroke="url(#pcg)" stroke-width="3"/><circle cx="15" cy="15" r="3.6" fill="#04141a"/><circle cx="15" cy="15" r="2.4" fill="#5be36e"/></svg>';document.body.appendChild(PC);
 const PWH=document.createElement('div');PWH.id='padWheel';document.body.appendChild(PWH);
 const PHD=document.createElement('div');PHD.id='padHold';document.body.appendChild(PHD);
-const PTP=document.createElement('div');PTP.id='padTap';PTP.textContent='Tap the screen once to turn on sound';document.body.appendChild(PTP);
+const PTP=document.createElement('div');PTP.id='padTap';PTP.textContent='';document.body.appendChild(PTP);
 const PTS=document.createElement('div');PTS.id='padTest';document.body.appendChild(PTS);
 const PDW=['Pistol','SMG','Rifle','Sniper','Shotgun','Grenade','Bow','Spawner','Controller'];
 (function(){PWH.innerHTML='<div class="ct"></div>';const N=9;for(let i=0;i<N;i++){const a=i/N*Math.PI*2,d=div_(`ws`);d.style.left=(240+Math.sin(a)*205)+'px';d.style.top=(190-Math.cos(a)*150)+'px';d.dataset.i=i;PWH.appendChild(d)}function div_(c){const d=document.createElement('div');d.className=c;return d}})();
@@ -7541,8 +7541,13 @@ function padHov(e){let n=e;while(n&&n!==document.body&&!padClk(n))n=n.parentElem
 function padScrollable(e){let n=e;while(n&&n!==document.body){if(n.scrollHeight>n.clientHeight+4){const o=getComputedStyle(n).overflowY;if(o=='auto'||o=='scroll')return n}n=n.parentElement}return null}
 function padRoots(){const r=[];if(PSL&&PSL.isConnected)return[PSL];for(const n of[MMD,LSD,OPD,$('pm'),sm,PMN,$('ov'),PTS]){if(n&&n.getClientRects().length&&getComputedStyle(n).display!='none'&&getComputedStyle(n).visibility!='hidden')r.push(n)}for(const n of padOverlayBtns())if(!r.includes(n))r.push(n);return r}
 function padCands(){const out=[],vw=innerWidth,vh=innerHeight;for(const root of padRoots()){if(root===PTS){PTS.querySelectorAll('button').forEach(b=>out.push(b));continue}
- for(const n of root.querySelectorAll('*')){if(!padClk(n))continue;const p=n.parentElement;if(p&&p!==root&&padClk(p)&&p!==document.body)continue;const r=n.getBoundingClientRect();if(r.width<8||r.height<8)continue;const cx=r.left+r.width/2,cy=r.top+r.height/2;if(cx<0||cy<0||cx>vw||cy>vh)continue;if(n===root)continue;out.push(n)}}
- return out}
+ for(const n of root.querySelectorAll('*')){if(!padClk(n))continue;const p=n.parentElement;if(p&&p!==root&&padClk(p)&&p!==document.body)continue;const r=n.getBoundingClientRect();if(r.width<8||r.height<8)continue;const cx=r.left+r.width/2,cy=r.top+r.height/2;if(root!==LSD&&(cx<0||cy<0||cx>vw||cy>vh))continue;if(root===LSD&&(cx<0||cx>vw))continue;if(n===root)continue;out.push(n)}}
+ return (!PSL&&padLsVis())?out.filter(n=>PD.lsf=='R'?!!n.closest('.lsR'):!!n.closest('.lsG')):out}
+function padLsVis(){return !!(LSD&&LSD.style.display!='none'&&LSD.getClientRects().length&&LSD.querySelector('.lsG'))}
+function padSig(n){return n.tagName+'|'+(n.textContent||'').trim().slice(0,40)+'|'+String(n.className||'').replace(/\b(on|padhov)\b/g,'').trim()}
+function padAuto(){const c=padCands();if(!c.length)return null;if(PD.sig){const m=c.find(n=>padSig(n)==PD.sig);if(m)return m}
+ if(padLsVis()&&!PSL){const k=PD.lsf=='R'?'.mb':'.lc';return c.find(n=>n.matches(k+'.on'))||c.find(n=>n.matches(k))||c[0]}
+ let l=c.filter(n=>!n.closest('#sn,.lstabs'));if(!l.length)l=c;let b=null,bk=1e9;for(const n of l){const r=n.getBoundingClientRect(),k=Math.round(r.top/14)*10000+r.left;if(k<bk){bk=k;b=n}}return b}
 function padNav(dx,dy){
  const first=!PD.nv&&!PD.cv;PD.cv=false;const cur=PD.nv||(first?null:padHov(padFind(PD.cx,PD.cy)));
  if(dx&&cur&&cur.tagName=='INPUT'&&cur.type=='range'){const st=Math.max(1,((+cur.max||100)-(+cur.min||0))/20);cur.value=Math.max(+cur.min||0,Math.min(+cur.max||100,+cur.value+dx*st));cur.dispatchEvent(new Event('input',{bubbles:true}));PD.nv=cur;return}
@@ -7557,7 +7562,9 @@ function padNav(dx,dy){
 function padTabGroup(which){const l=[];const t=LSD&&LSD.style.display!='none'&&LSD.querySelector('.lstabs');if(t)l.push(t);else if(sm.style.display=='flex'){const n=$('sn');if(n)l.push(n)}
  if(which==1){const m=LSD&&LSD.style.display!='none'&&LSD.querySelector('.mb');if(m&&m.parentElement)return m.parentElement;return null}
  return l[0]||null}
-function padTab(dir,which){if(PSL)return false;if(!which&&typeof PMO!=='undefined'&&PMO&&PMN.style.display!='none'){const t=[...PMN.querySelectorAll('.tab[data-t]')];if(t.length>1){const i=Math.max(0,t.findIndex(x=>x.dataset.t==PMT));t[(i+dir+t.length)%t.length].click();PD.nv=null;return true}return false}const g=padTabGroup(which);if(!g)return false;const b=[...g.children].filter(x=>/^(BUTTON|DIV)$/.test(x.tagName)&&x.offsetParent!==null);if(b.length<2)return false;let i=b.findIndex(x=>/(^| )on( |$)/.test(x.className));if(i<0)i=0;const j=(i+dir+b.length)%b.length;b[j].click();return true}
+function padTab(dir,which){if(PSL)return false;
+ if(padLsVis()){if(dir>0&&!which){PD.lsf='R';PD.sig=null;PD.nv=null;return true}if(dir<0&&which){PD.lsf='L';PD.sig=null;PD.nv=null;return true}if(dir>0&&which){const t=[...LSD.querySelectorAll('.lstabs button')];const i=t.findIndex(x=>/(^| )on( |$)/.test(x.className));if(t.length>1){PD.lsf='L';PD.sig=null;PD.nv=null;t[(i+1)%t.length].click();return true}}return false}
+if(!which&&typeof PMO!=='undefined'&&PMO&&PMN.style.display!='none'){const t=[...PMN.querySelectorAll('.tab[data-t]')];if(t.length>1){const i=Math.max(0,t.findIndex(x=>x.dataset.t==PMT));t[(i+dir+t.length)%t.length].click();PD.nv=null;return true}return false}const g=padTabGroup(which);if(!g)return false;const b=[...g.children].filter(x=>/^(BUTTON|DIV)$/.test(x.tagName)&&x.offsetParent!==null);if(b.length<2)return false;let i=b.findIndex(x=>/(^| )on( |$)/.test(x.className));if(i<0)i=0;const j=(i+dir+b.length)%b.length;b[j].click();return true}
 var PSL=null;
 function padSelClose(){if(PSL){PSL.remove();PSL=null}PD.nv=null}
 function padSelOpen(s){padSelClose();const d=document.createElement('div');d.id='padsel';d.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99998;background:#0b141c;border:2px solid #3fd0ff;border-radius:10px;padding:8px;min-width:240px;max-width:80vw;max-height:78vh;overflow-y:auto;box-shadow:0 0 30px #000c;font:14px system-ui';
@@ -7630,10 +7637,12 @@ function padStep(){
  const dt=PD.fdt||Math.min(.05,(now-(PD.lt||now))/1000);PD.lt=now;
  const menu=padMenuMode();
  if(menu){ // ---------------- cursor mode ----------------
-  if(!PD.lastMenu){padReleaseAll();PD.cx=innerWidth/2;PD.cy=innerHeight/2;PD.cv=false;PD.nv=null;for(const k of['mA','mB','mS','mSel','mU','mD','mL','mR','mL1','mR1','mL2','mR2','cs'])PD.bl[k]=1}PD.lastMenu=true;
+  if(!PD.lastMenu){padReleaseAll();PD.cx=innerWidth/2;PD.cy=innerHeight/2;PD.cv=false;PD.nv=null;PD.sig=null;PD.lsWas=false;PD.lsf='L';for(const k of['mA','mB','mS','mSel','mU','mD','mL','mR','mL1','mR1','mL2','mR2','cs'])PD.bl[k]=1}PD.lastMenu=true;
   PTS.style.display=PD.testOn?'block':'none';
   const sp=820*dt,lm=Math.hypot(L[0],L[1]);
-  if(lm>.3)PD.cv=true;if(PD.nv&&(lm>.3||!PD.nv.isConnected||!PD.nv.getClientRects().length))PD.nv=null;
+  if(lm>.3)PD.cv=true;{const lv=padLsVis();if(lv&&!PD.lsWas){PD.lsf='L';PD.nv=null;PD.sig=null}PD.lsWas=lv}
+  if(PD.nv&&(lm>.3||!PD.nv.isConnected||!PD.nv.getClientRects().length))PD.nv=null;
+  if(!PD.nv&&!PD.cv&&!PD.testOn){try{PD.nv=padAuto()}catch(x){}}if(PD.nv)PD.sig=padSig(PD.nv);
   let e=null;document.querySelectorAll('.padhov').forEach(n=>n.classList.remove('padhov'));
   if(PD.nv){PC.style.display='none';PD.nv.classList.add('padhov');e=PD.nv}
   else if(!PD.cv){PC.style.display='none'}
@@ -7726,10 +7735,10 @@ function padStep(){
 // Level Select keeps its scroll position when a setting is changed
 {const o=lsRender;lsRender=function(){const a=LSD.scrollTop,l0=LSD.querySelector('.lsL'),r0=LSD.querySelector('.lsR'),b=l0?l0.scrollTop:0,c=r0?r0.scrollTop:0;const ret=o.apply(this,arguments);LSD.scrollTop=a;const l1=LSD.querySelector('.lsL'),r1=LSD.querySelector('.lsR');if(l1)l1.scrollTop=b;if(r1)r1.scrollTop=c;return ret}}
 // ---- pause menu legend (also shown on handhelds) ----
-{const o=pmBuild;pmBuild=function(){o.apply(this,arguments);if(!(PD.on||PADAND))return;const p_=$('pm'),l=document.createElement('div');l.id='padLeg';l.innerHTML='<b>L stick</b> move · <b>R stick</b> look · <b>R2</b> fire · <b>L2</b> aim · <b>A</b> jump · <b>B</b> crouch · <b>X</b> reload · <b>Y</b> previous weapon (hold: weapon wheel, pick with L stick) · <b>L1</b> use power (while teleport-aiming: <b>R1</b> hold rotates the arrow, <b>R1</b> tap locks on the nearest enemy) · <b>R1</b> grenade · <b>R3</b> power wheel (hold, pick with L stick) · <b>L3</b> sprint · <b>L3+R3</b> slow motion · <b>D-pad ↑</b> interact · <b>→</b> spawn · <b>←</b> reset (hold) · <b>↓</b> kill (hold) · <b>Select</b> spawn menu (Select+↑ noclip, Select+→ undo spawn) · <b>Start</b> pause (in any menu: close it) · <b>Select+Start</b> NPC reasoning. Menus: D-pad moves between buttons, L1/R1 switch tabs, L2/R2 the second tab row. Driving: R2 gas, L2 brake, A handbrake, Y camera, L1 horn, ↑ exit.';p_.append(l)}}
+// (pause-menu controls legend removed in v69)
 // ---- driving tip, version label ----
 // ---- audio unlock hint: a real tap is needed once on Android ----
-setInterval(()=>{try{const ua=navigator.userActivation;PTP.style.display=(PADAND&&ua&&!ua.hasBeenActive)?'block':'none'}catch(x){}},600);
+setInterval(()=>{try{const ua=navigator.userActivation;PTP.style.display='none'}catch(x){}},600);
 addEventListener('pointerdown',()=>{try{if(ac&&ac.state!='running')ac.resume();if(PADAND&&!document.fullscreenElement&&!matchMedia('(display-mode: fullscreen)').matches&&!matchMedia('(display-mode: standalone)').matches)document.documentElement.requestFullscreen().catch(()=>{})}catch(x){}},true);
 addEventListener('blur',()=>{try{padReleaseAll()}catch(x){}});
 (function L(){requestAnimationFrame(L);try{padStep()}catch(x){if(!PD.er){PD.er=1;console.warn('pad',x)}}})();
@@ -7805,8 +7814,8 @@ function stgRender(host,mode,rebuild){
  [['Enemy health bars','hb',true],['Damage indicators','dn',true],['Friendly fire (team modes)','ff',false],['Crouch toggle (off: hold C)','ct',false],['Aim toggle (off: hold right mouse)','at',true],['Ambient level sounds','am',true]].forEach(([t,k,d])=>tg(r,t,k,d));
  r=sec('Compass and outlines','Compass: show enemies and/or allies as dots (game modes other than Open World). Outlines: a thin red outline around enemy bots and green around allies; walls hide them.');
  tg(r,'Compass: enemies','cpe',true);tg(r,'Compass: allies','cpa',true);tg(r,'Bot outlines','sil',false);
- r=sec('Graphics','High Quality: detailed faces and weapons, bloom and HDR lighting, 3D tracers, shell casings, impact decals and blood droplets. Needs a decent GPU. Performance mode turns on the light settings (basic graphics, health bars, damage indicators and blood off, hold-to-aim) and turns them back when you switch it off.');
- [['Basic Graphics',0],['High Quality',1],['Ultra',2]].forEach(([t,v])=>chip(r,t,()=>gfxPick(v),v==2?ULT:v==1?(HQ&&!ULT):!HQ));
+ r=sec('Graphics','Medium Graphics: detailed faces and weapons, bloom and HDR lighting, 3D tracers, shell casings, impact decals and blood droplets. Needs a decent GPU. Performance mode turns on the light settings (basic graphics, health bars, damage indicators and blood off, hold-to-aim) and turns them back when you switch it off.');
+ [['Basic Graphics',0],['Medium Graphics',1],['High Graphics',2]].forEach(([t,v])=>chip(r,t,()=>gfxPick(v),v==2?ULT:v==1?(HQ&&!ULT):!HQ));
  chip(r,'Performance mode: '+(opt.pm?'ON':'OFF'),()=>pmSet(!opt.pm),!!opt.pm);
  r=sec('Blood','Extra: more blood effects, and splatters on floors and walls for 10 seconds.');['Off','Normal','Extra'].forEach((t,i)=>chip(r,t,()=>{opt.bl=i},opt.bl==i));
  r=sec('NPC difficulty',DFD[opt.df]);DF.forEach((d,i)=>chip(r,d.n,()=>{opt.df=i},opt.df==i));
@@ -8776,7 +8785,7 @@ function ulWaterRestore(){for(const m of ULP.water){const w=m.userData.ultW;if(w
 
 // ---------------- mode plumbing ----------------
 function ultApply(){
- if(ULT){ULP.ok=null;rd.toneMapping=T.NoToneMapping;ulMatsDirty();ulLevelFix();ulHemi(true);ulEnv();ulWaterScan();note('Graphics: Ultra');ULP.slow=0}
+ if(ULT){ULP.ok=null;rd.toneMapping=T.NoToneMapping;ulMatsDirty();ulLevelFix();ulHemi(true);ulEnv();ulWaterScan();note('Graphics: High');ULP.slow=0}
  else{ulWaterRestore();ulHemi(false);if(sc.environment){sc.environment=ENV0||null;ulMatsDirty()}}}
 function ulLevelFix(){ // tag static level materials so their detail is anchored in world space
  if(typeof LV!=='undefined'&&LV)LV.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.isMeshStandardMaterial&&!m.userData.ultS){m.userData.ultS=1;if(ULT)m.needsUpdate=true}})});
@@ -8791,7 +8800,7 @@ function ulSun(){const v=new T.Vector3().copy(sd).multiplyScalar(500).add(cam.po
 function ultRender(dt){
  const pr=rd.getPixelRatio(),W=Math.floor(innerWidth*pr),H=Math.floor(innerHeight*pr);
  if(!ULP.rtS||ULP.w!==W||ULP.h!==H)ulBuild(W,H);
- const now=performance.now();if(ULP.last){const f=now-ULP.last;ULP.slow=ULP.slow*.97+Math.min(f,400)*.03;if(ULP.slow>90&&opt.ultFb!==false){ULP.fbT+=f;if(ULP.fbT>6000){ULP.fbT=0;gfxPick(1);note('Ultra was too slow here — switched to High Quality');return rd.render(sc,cam)}}else ULP.fbT=0}ULP.last=now;
+ const now=performance.now();if(ULP.last){const f=now-ULP.last;ULP.slow=ULP.slow*.97+Math.min(f,400)*.03;if(ULP.slow>90&&opt.ultFb!==false){ULP.fbT+=f;if(ULP.fbT>6000){ULP.fbT=0;gfxPick(1);note('High Graphics was too slow here — switched to Medium Graphics');return rd.render(sc,cam)}}else ULP.fbT=0}ULP.last=now;
  if(tm-ULP.wt>2.5){ULP.wt=tm;ulWaterScan()}
  const U=ULP,t=tm%997;
  // 1. opaque scene (HDR)
@@ -8878,7 +8887,7 @@ function lodClear(){for(const g of LODS.g)g.traverse(o=>{if(o.userData&&o.userDa
 const HSC={};function HS(id,p,v){const k=id+p;if(HSC[k]!==v){HSC[k]=v;$(id)[p]=v}}
 // ---- skip pose-drawing of far, off-screen NPCs (physics keeps running, so ragdolls/reactions are untouched) ----
 const FRS=new T.Frustum(),FRM=new T.Matrix4(),FRX={t:0},FRSP=new T.Sphere();
-{const d0=draw;draw=function(e){if(NOREG)return d0(e);const dx=e.root.x-cam.position.x,dz=e.root.z-cam.position.z;if(dx*dx+dz*dz>900){const n=performance.now();if(n-FRX.t>6){FRX.t=n;FRM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);FRS.setFromProjectionMatrix(FRM)}FRSP.center.set(e.root.x,1,e.root.z);FRSP.radius=3.2;if(!FRS.intersectsSphere(FRSP))return}return d0(e)}}
+{const d0=draw;draw=function(e){if(NOREG)return d0(e);if(!e.__dn){e.__dn=1;return d0(e)}const dx=e.root.x-cam.position.x,dz=e.root.z-cam.position.z;if(dx*dx+dz*dz>900){const n=performance.now();if(n-FRX.t>6){FRX.t=n;FRM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);FRS.setFromProjectionMatrix(FRM)}FRSP.center.set(e.root.x,1,e.root.z);FRSP.radius=3.2;if(!FRS.intersectsSphere(FRSP))return}return d0(e)}}
 // ===== Solid roofs / ceilings / elevated level pieces (walkable from above, solid sideways, passable underneath) =====
 const ELV={g:new Map(),n:-1,k:0,cnt:0};
 function elvBuild(){ELV.g=new Map();ELV.n=ROOFS.length;ELV.cnt=0;
@@ -10587,6 +10596,77 @@ requestAnimationFrame(konPoll);
 function tnLeave(){TN.pending=false;if(TN.on)tnExit()}
 window.TNDBG={TNG,PK,TRS,EN,FIELD,TL,get rig(){return rig},tnEnter,tnExit,press,lift,btnDown,btnUp,stepTNG,pkNext,judge,rayWorld,GUNS,RG};
 })();
+
+// ===== v69 QoL batch =====
+// ---- controller weapon: locked hold distance, massive launch ----
+{const h0=holdTick;holdTick=function(){h0();try{if(ctlH&&ctlH.k=='n'&&!ctlH.aim&&E.includes(ctlH.e)){const e=ctlH.e,q=e.q[e.hI];if(q){e.hK=1;e.hW=.95;e.hCap=Math.max(.6,Math.hypot(e.hT.x-q.x,e.hT.y-q.y,e.hT.z-q.z)*.9)}}}catch(x){}}}
+{const o=ctlRel;ctlRel=function(force){const h=ctlH;if(h&&h.k=='n'&&!force&&h.e.hV){const e=h.e,v=e.hV,m=Math.hypot(v.x,v.y,v.z);if(m>.46){const k=Math.min(.9,m*1.0)/m;e.hV=V(v.x*k,v.y*k,v.z*k)}}return o.apply(this,arguments)}}
+{const t0=v3Throw;v3Throw=function(){const h=ctlH,e=h&&h.k=='n'?h.e:null;t0.apply(this,arguments);
+  if(e&&E.includes(e)){const K=2.1;for(let i=0;i<16;i++){const q=e.q[i],p=e.pv[i];p.set(q.x-(q.x-p.x)*K,q.y-(q.y-p.y)*K,q.z-(q.z-p.z)*K)}e.lau={sp0:0,t:0,w:0};e.thrown=Math.max(e.thrown,6);e.fly=1;e.flyT=0}}}
+{const s0=stepE;stepE=function(e,h){const r=s0.apply(this,arguments);try{const L=e.lau;if(L&&e.hp>0){L.t+=h;let c=e.com,sx=0,sy=0,sz=0;for(let i=0;i<16;i++){sx+=e.q[i].x-e.pv[i].x;sy+=e.q[i].y-e.pv[i].y;sz+=e.q[i].z-e.pv[i].z}const sp=Math.hypot(sx,sy,sz)/16;
+  if(L.t<.15){L.sp0=Math.max(L.sp0,sp)}else if(L.sp0>.5){if(sp<L.sp0*.35&&L.t<4){const d=V(sx,0,sz).normalize();plAct=1;try{hurt(e,2,.5,d,260/1.15/rsK())}finally{plAct=0}e.blast=1;e.lau=null;try{sfx(90,.4,.5,0)}catch(x){}}else if(L.t>5||sp<.02)e.lau=null}else if(L.t>1)e.lau=null}else if(L&&e.hp<=0)e.lau=null}catch(x){}return r}}
+// ---- mode defaults ----
+{const setD=(id,k,v)=>{const m=MODES.find(x=>x.id==id);if(!m)return;const s=m.set.find(x=>x[0]==k);if(s)s[3]=v;if(CFGV[id])CFGV[id][k]=v};
+ setD('wv','skill',4);setD('wv','heal',1);
+ for(const [k,v] of [['time',0],['bots',9],['teams',1],['pts',0],['skill',4]])setD('dm',k,v);
+ for(const [k,v] of [['caps',5],['time',0],['skill',4],['bots',7]])setD('ctf',k,v);
+ for(const [k,v] of [['posts',5],['cap',15],['hold',20],['time',0],['skill',4],['bots',9]])setD('cc',k,v);
+ for(const [k,v] of [['rounds',5],['rtime',120],['count',4],['arm',8],['skill',4],['bots',9]])setD('to',k,v);
+ // Team Objective: respawns on/off
+ const to=MODES.find(x=>x.id=='to');if(to&&!to.set.some(s=>s[0]=='resp')){const i=to.set.findIndex(s=>s[0]=='arm');to.set.splice(i+1,0,['resp','Respawns',[['Respawns',1],['No respawns',0]],1]);CFGV.to.resp=1;to.d='Every map has its own mission. Respawn after 5 seconds until the mission is done or time runs out, or switch respawns off: win the round or watch from a teammate. Sides swap each round.'}
+ // Starting enemies: only the game modes have it (Soldiers or Supers); Sandbox does not
+ const sb=MODES.find(x=>x.id=='sb');if(sb){sb.set=sb.set.filter(s=>s[0]!='foe');CFGV.sb.foe=0;sb.d='Free play. Spawn anything, no rules, no settings.'}
+ for(const id of ['dm','ctf','cc','to']){const m=MODES.find(x=>x.id==id);if(m&&!m.set.some(s=>s[0]=='foe')){m.set.push(['foe','Starting enemies',[['Soldiers',0],['Supers',1]],0]);CFGV[id].foe=0}}}
+// Supers as bots: in team modes only the opposing team; in free-for-all every bot
+{const gb=gmBot;gmBot=function(t,i){if(!(GM.cfg&&GM.cfg.foe==1)||(GM.tm&&t===P.team))return gb.apply(this,arguments);
+  try{const p=gmSpawnPt(t),K=supRand();K.gn=1;K.host=1;const ya=Math.atan2((GM.tm?GM.base[1-t].x:0)-p.x,(GM.tm?GM.base[1-t].z:0)-p.z),e=mkE(p.x,p.z,ya,0,K);e.team=t;e.role=i%4==0?'D':'A';e.score=0;e.gmi=i;GM.bots.push(e);return e}catch(x){console.warn('super bot',x);return gb.apply(this,arguments)}}}
+// ---- Team Objective: respawns, countdown, Next screen ----
+{const o=pdEnd;pdEnd=function(){const to=GM.on&&GM.mode=='to'&&GM.cfg.resp==1&&!GM.rdone;o.apply(this,arguments);if(to)GM.rsP=2}}
+{const o=gmTick;gmTick=function(dt){if(GM.on&&GM.mode=='to'&&GM.cfg.resp==1&&!GM.over&&!paused&&dt>0&&P.out&&GM.rsP>0&&!GM.rdone){GM.rsP-=dt;if(GM.rsP<=0){GM.rsP=0;GM.spec=null;P.out=false;vm.visible=true;P.hp=100;P.dmgT=-99;gmSpawnP();ws.forEach((s,i)=>{s.a=WP[i].mag;s.r=WP[i].res});note('Respawned')}}return o.apply(this,arguments)}}
+{const o=gmNextRound;gmNextRound=function(){GM.rsP=0;return o.apply(this,arguments)}}
+{const o=gmRoundEnd;gmRoundEnd=function(t,why){if(!GM.rdone)GM.lr={t,why,rnd:GM.rnd,att:GM.att};return o.apply(this,arguments)}}
+function gmNextScreen(){if(GM.nxOn)return;GM.nxOn=1;const lr=GM.lr||{t:0,why:'',rnd:GM.rnd},won=lr.t===P.team,nA=1-GM.att,g=$('ge');
+ const rows='<tr><td style="color:'+TCC[0]+'">Black rounds</td><td>'+GM.rw[0]+'</td></tr><tr><td style="color:'+TCC[1]+'">Tan rounds</td><td>'+GM.rw[1]+'</td></tr><tr><td>Next round</td><td>'+(P.team===nA?'ATTACKING':'DEFENDING')+'</td></tr><tr><td>Your kills</td><td>'+GM.k+'</td></tr><tr><td>Your deaths</td><td>'+GM.d+'</td></tr>';
+ g.innerHTML='<div class="gec"><h1>'+(won?'ROUND WON':'ROUND LOST')+'</h1><div class="ges">Round '+lr.rnd+' of '+GM.cfg.rounds+' — '+lr.why+'</div><table>'+rows+'</table><div class="gb"><button class="bt" id="gnxt">Next</button><button class="bt" id="gnq">Quit</button></div></div>';g.style.display='flex';
+ $('gnxt').onclick=()=>{g.style.display='none';GM.nxOn=0;gmNextRound();gmResume()};$('gnq').onclick=()=>{g.style.display='none';GM.nxOn=0;openLS()};
+ paused=true;playing=false;fire=false;try{document.exitPointerLock()}catch(x){}}
+// respawn countdown label
+{const d=document.createElement('div');d.id='rsc';d.style.cssText='position:fixed;left:50%;top:38%;transform:translateX(-50%);z-index:9;color:#fff;font:700 28px system-ui,sans-serif;letter-spacing:.06em;text-shadow:0 2px 8px #000;pointer-events:none;display:none';document.body.append(d);
+ setInterval(()=>{let t=0;try{if(GM.on&&GM.mode=='to'&&GM.cfg.resp==1&&!GM.over&&!GM.rdone){if(pd&&typeof pd.t=='number')t=Math.ceil(5-pd.t);else if(P.out&&GM.rsP>0)t=Math.ceil(GM.rsP)}}catch(x){}if(t>0){d.textContent='Respawning in '+t+'…';d.style.display='block'}else d.style.display='none'},100)}
+// ---- free GPU memory of the level we leave (long sessions + several map starts were exhausting memory) ----
+{const sl=setLevel;const collect=()=>{const g=new Set,m=new Set,t=new Set;sc.traverse(o=>{if(o.geometry)g.add(o.geometry);const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];for(const x of ms){m.add(x);for(const k in x){const v=x[k];if(v&&v.isTexture)t.add(v)}}});return{g,m,t}};
+ setLevel=function(n){let a=null;try{a=collect()}catch(x){}const r=sl.apply(this,arguments);
+  try{if(a){const b=collect();let c=0;for(const x of a.g)if(!b.g.has(x)){x.dispose();c++}for(const x of a.m)if(!b.m.has(x))x.dispose();for(const x of a.t)if(!b.t.has(x))x.dispose();window.__freed=(window.__freed||0)+c}}catch(x){console.warn('free',x)}return r}}
+// ---- white-screen recovery: "Reset graphics" in the pause menu, plus automatic recovery from a lost WebGL context ----
+function resetGfx(auto){try{const seen=new Set,fre=o=>{if(o.geometry&&!seen.has(o.geometry)){seen.add(o.geometry);o.geometry.dispose()}const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];for(const x of ms){if(seen.has(x))continue;seen.add(x);x.dispose();for(const k in x){const v=x[k];if(v&&v.isTexture&&!seen.has(v)){seen.add(v);v.dispose()}}}};sc.traverse(fre);cam.traverse(fre)}catch(x){}
+ try{rd.renderLists.dispose()}catch(x){}
+ try{const gl=rd.getContext();if(gl.isContextLost()){const ex=gl.getExtension('WEBGL_lose_context');if(ex)ex.restoreContext()}}catch(x){}
+ try{const v=HQ?(ULT?2:1):0;setGfx(v===2?2:!!v)}catch(x){console.warn('resetGfx',x)}
+ try{padApplyPx()}catch(x){}try{oc.width=oc.width;oc.height=oc.height}catch(x){}
+ try{note(auto?'Graphics recovered':'Graphics reset')}catch(x){}}
+{const o=pmBuild;pmBuild=function(){o.apply(this,arguments);try{const p=$('pm'),btns=[...p.querySelectorAll('button')],q=btns.find(b=>b.textContent=='Quit');const b=mkEl('button','bt','Reset graphics');b.onclick=()=>{resetGfx(false);resume()};if(q)p.insertBefore(b,q);else p.append(b)}catch(x){}}}
+{const cv=rd.domElement;cv.addEventListener('webglcontextlost',e=>{e.preventDefault();window.__ctxLost=performance.now()},false);cv.addEventListener('webglcontextrestored',()=>{window.__ctxLost=0;try{resetGfx(true)}catch(x){}},false);
+ setInterval(()=>{try{const gl=rd.getContext();if(gl.isContextLost()&&window.__ctxLost&&performance.now()-window.__ctxLost>2500){window.__ctxLost=performance.now();const ex=gl.getExtension('WEBGL_lose_context');if(ex)ex.restoreContext()}}catch(x){}},3000)}
+// ---- 2D overlay safety: a thrown exception can no longer leave the canvas translated / faded / clipped ----
+{let dep=0;const sv=og.save.bind(og),rs=og.restore.bind(og);og.save=function(){dep++;return sv()};og.restore=function(){if(dep>0){dep--;return rs()}};
+ const reset=b=>{try{while(dep>b){dep--;rs()}og.setTransform(1,0,0,1,0,0);og.globalAlpha=1;og.globalCompositeOperation='source-over';og.shadowBlur=0;og.textAlign='left';og.textBaseline='alphabetic'}catch(x){}};
+ for(const n of ['overlay','gmDraw','bxCompass','pwFrame'])try{const f=eval(n);const w=function(){const b=dep;reset(b);try{return f.apply(this,arguments)}catch(x){if(!w.er){w.er=1;console.warn(n,x)}if(n=='overlay'||n=='pwFrame')return}finally{reset(b)}};eval(n+'=w')}catch(x){}}
+// power wheel: 40% less sensitive when choosing
+{const o=pwMove;pwMove=function(dx,dy){return o.call(this,dx*.6,dy*.6)}}
+// power wheel: always the last thing drawn, never half-drawn by a bad entry
+{const pw0=pwWheel;let defer=false;const valid=i=>i>=0&&PWN[i]!=null&&PWD[i]!=null&&PWC[i]!=null;
+ pwWheel=function(){if(defer)return;defer=true};
+ const f=iFrame;iFrame=function(){const r=f.apply(this,arguments);if(defer){defer=false;try{if(PW.wh){if(!valid(PW.sel))PW.sel=PWO.find(valid);if(PW.hov!=-1&&!valid(PW.hov))PW.hov=-1;pw0()}}catch(x){if(!pwWheel.er){pwWheel.er=1;console.warn('pwWheel',x)}try{og.setTransform(1,0,0,1,0,0)}catch(y){}}}return r}}
+// ---- Cave: re-sync the High Graphics lighting once the level has settled (first load could show stale lighting) ----
+{const sl=setLevel;setLevel=function(n){const r=sl.apply(this,arguments);if(n==30){for(const ms of [500,1600,3200])setTimeout(()=>{try{if(curLV==30&&ULT){ULP.hemi0=null;ulLevelFix();ulHemi(true);ulEnv()}rd.compile(sc,cam)}catch(x){}},ms)}return r}}
+// ---- flag captured: a clear fanfare (bright for your team, low for the other) ----
+{const o=gmMsg;gmMsg=function(t,s){try{if(typeof t=='string'&&/captured the flag/.test(t)){let mine=true;if(GM.tm&&P.team!=null&&t.indexOf(TCN[1-P.team])==0)mine=false;
+   const seq=mine?[[523,0],[659,110],[784,220],[1047,340]]:[[392,0],[330,130],[262,260]];for(const [f,d] of seq)setTimeout(()=>{try{sfx(f,.28,.45,0);sfx(f*2,.2,.18)}catch(x){}},d)}}catch(x){}return o.apply(this,arguments)}}
+// ---- objectives use more of the map on Test Level (TO), Beach / Factory / Graveyard (CC, TO), City (CTF) ----
+{const OV={'0:to':[0,0,75,75],'24:cc':[0,-18,115,42],'24:to':[0,-18,115,42],'6:ctf':[0,6,72,70],'4:cc':[0,0,48,45],'4:to':[0,0,48,45],'11:cc':[0,0,88,88],'11:to':[0,0,88,88]};
+ const L0={};const restore=()=>{for(const k in L0){LVX[k]=L0[k]}if(Object.keys(L0).length){try{SPC.lv=-1}catch(x){}}for(const k in L0)delete L0[k]};
+ const gb=gmBegin;gmBegin=function(){restore();const k=curLV+':'+GM.mode;if(OV[k]){L0[curLV]=LVX[curLV];LVX[curLV]=OV[k];try{SPC.lv=-1}catch(x){}}return gb.apply(this,arguments)};
+ const gc=gmClearObj;gmClearObj=function(){restore();return gc.apply(this,arguments)}}
 
 // ===== v62: PHX — human-body physics layer (joint limits, limb collisions, smooth posing, reactions, falls, get-up) =====
 const PXV=[];for(let i=0;i<14;i++)PXV.push(new T.Vector3());
