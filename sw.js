@@ -1,10 +1,18 @@
-const V='jmod-app-404fd9559a',M='jmod-media-df4c9213';
-const APP=['./','index.html','manifest.json'];
-const MEDIA=['icon-192.png','icon-512.png','aud/menu.mp3','aud/mtn.mp3','aud/gy.mp3','aud/city.mp3','aud/afraid.mp3','aud/siren.mp3'];
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil((async()=>{const a=await caches.open(V);await Promise.allSettled(APP.map(u=>a.add(new Request(u,{cache:'reload'}))));const m=await caches.open(M);await Promise.allSettled(MEDIA.map(async u=>{if(!(await m.match(u)))await m.add(new Request(u,{cache:'reload'}))}))})())});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!==M).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
-async function rangeResp(r){const m=await caches.match(r.url,{ignoreSearch:true});if(!m)return fetch(r);const b=await m.blob();const mm=/bytes=(\d*)-(\d*)/.exec(r.headers.get('range')||'');let s=mm&&mm[1]?+mm[1]:0,e=mm&&mm[2]?+mm[2]:b.size-1;e=Math.min(e,b.size-1);return new Response(b.slice(s,e+1),{status:206,headers:{'Content-Type':m.headers.get('Content-Type')||'audio/mpeg','Content-Range':'bytes '+s+'-'+e+'/'+b.size,'Content-Length':String(e-s+1),'Accept-Ranges':'bytes'}})}
-self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);if(u.origin!==location.origin)return;
- if(r.headers.has('range')){e.respondWith(rangeResp(r));return}
- if(r.mode==='navigate'||u.pathname.endsWith('/')||u.pathname.endsWith('index.html')){e.respondWith(Promise.race([fetch(r.url,{cache:'no-cache'}),new Promise((_,j)=>setTimeout(j,3500))]).then(res=>{const c=res.clone();caches.open(V).then(ca=>ca.put('index.html',c));return res}).catch(()=>caches.match('index.html').then(m=>m||caches.match('./'))));return}
- e.respondWith(caches.match(r,{ignoreSearch:true}).then(m=>m||fetch(r).then(res=>{if(res.ok){const c=res.clone();caches.open(M).then(ca=>ca.put(r,c))}return res})))});
+// JMod offline storage. Keeps every file of the game on this device, so it starts and plays without internet.
+// After an update only the files that changed are downloaded again.
+const BUILD=84,STORE='jmod-files',FILES=[["index.html","c6ac25839e0f",3411674],["manifest.webmanifest","fb480eedc00e",489],["lib/shaders/CopyShader.js","6b5da4fe3b41",606],["lib/shaders/LuminosityHighPassShader.js","00ed0682e61c",1228],["lib/postprocessing/ShaderPass.js","2e64890b8e4c",1416],["lib/postprocessing/RenderPass.js","57a549b2d6a9",1746],["lib/postprocessing/EffectComposer.js","4fc320fa3185",6271],["lib/postprocessing/UnrealBloomPass.js","1ed342b273e9",12612],["icon-192.png","7e92f6ef8e4b",32188],["icon-mask-512.png","e9a7f277af9b",119589],["icon-512.png","c151ed42eb86",151349],["aud/siren.mp3","8bbeeea7f4b5",398309],["lib/three.min.js","9274bbcec8d9",603445],["aud/afraid.mp3","a7ecf3f9251d",781996],["aud/man.mp3","0b9cf80602d3",1109133],["aud/fac.mp3","fa597f6c8559",1446957],["aud/gh.mp3","5a2c7f2730bc",1551213],["aud/gy.mp3","cc4525fccb97",1926368],["aud/sn.mp3","9d5d1692a6fb",2386413],["aud/zep.mp3","38a52d1ffdae",2452077],["aud/san.mp3","e6e8d3b434b3",2720781],["aud/dance.mp3","74aed3546fad",2748748],["art/world.js","954700b912b7",2823135],["aud/mtn.mp3","dcd23aa0d01f",2852148],["aud/city.mp3","e523896b8fe6",2887674],["aud/menu.mp3","5f6438afe7a5",3846890],["art/people.js","e3d520791466",16124260]];
+const at=p=>new URL(p,self.registration.scope).href,key=f=>at(f[0])+'?h='+f[1];
+const tell=async m=>{for(const c of await self.clients.matchAll({includeUncontrolled:true,type:'window'}))c.postMessage(m)};
+async function fill(){const c=await caches.open(STORE);let all=0,got=0;for(const f of FILES)all+=f[2];
+  for(const f of FILES){if(!await c.match(key(f))){let r=null;for(let i=0;i<3&&!r;i++){try{const q=await fetch(at(f[0]),{cache:'no-cache'});if(q.ok)r=q}catch(e){}if(!r)await new Promise(s=>setTimeout(s,900*(i+1)))}if(!r)throw new Error('not saved: '+f[0]);await c.put(key(f),r)}
+    got+=f[2];await tell({jmod:'save',k:got/all,build:BUILD})}}
+self.addEventListener('install',e=>e.waitUntil(fill().then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{const c=await caches.open(STORE),ok=new Set(FILES.map(key));for(const q of await c.keys())if(!ok.has(q.url))await c.delete(q);await self.clients.claim();await tell({jmod:'ready',build:BUILD})})()));
+self.addEventListener('message',e=>{if(e.data=='state')e.waitUntil((async()=>{const c=await caches.open(STORE);let n=0;for(const f of FILES)if(await c.match(key(f)))n++;e.source&&e.source.postMessage({jmod:n==FILES.length?'ready':'part',build:BUILD})})())});
+async function part(r,range){// music is asked for in slices
+  const m=/bytes=(\d*)-(\d*)/.exec(range),b=await r.blob(),n=b.size;let s=m&&m[1]?+m[1]:0,t=m&&m[2]?Math.min(+m[2],n-1):n-1;if(m&&!m[1]&&m[2]){s=Math.max(0,n-+m[2]);t=n-1}
+  if(s>=n)return new Response('',{status:416,headers:{'Content-Range':'bytes */'+n}});
+  return new Response(b.slice(s,t+1),{status:206,headers:{'Content-Type':r.headers.get('Content-Type')||'audio/mpeg','Content-Length':String(t-s+1),'Content-Range':'bytes '+s+'-'+t+'/'+n,'Accept-Ranges':'bytes'}})}
+self.addEventListener('fetch',e=>{const q=e.request;if(q.method!='GET')return;const u=new URL(q.url),sc=new URL(self.registration.scope);if(u.origin!=sc.origin||!u.pathname.startsWith(sc.pathname))return;
+  let p=decodeURIComponent(u.pathname.slice(sc.pathname.length));if(p=='')p='index.html';const f=FILES.find(x=>x[0]==p);if(!f)return;
+  e.respondWith((async()=>{const c=await caches.open(STORE),r=await c.match(key(f));if(!r)return fetch(q);const g=q.headers.get('range');return g?part(r,g):r})())});
