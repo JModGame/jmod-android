@@ -7714,7 +7714,7 @@ for(const ev of['pointerdown','keydown','touchstart'])addEventListener(ev,()=>{f
 
 
 // ===== Controller (gamepad) layer + handheld performance =====
-var BUILD_ANDROID=true;var BUILD_NUM=89;   // pgj flips this to true for the Android build
+var BUILD_ANDROID=true;var BUILD_NUM=90;   // pgj flips this to true for the Android build
 var PADF=0,PADR=0,PADT=0,PADS=0;   // analog move inputs read by the main loop / vehicle code
 const PADAND=/Android/i.test(navigator.userAgent)||/[?&]perf=1/.test(location.search);
 if(opt.pls===undefined)opt.pls=1;if(opt.pas===undefined)opt.pas=true;if(opt.prm===undefined)opt.prm=true;
@@ -10973,6 +10973,7 @@ function mpOpenHost(){try{MP.peer&&MP.peer.destroy()}catch(x){}MP.code=mpGenCode
  p.on('connection',c=>mpHostConn(c))}
 function mpHostConn(c){let me=null;c.on('data',m=>{try{if(!m||typeof m!='object')return;
   if(m.t=='hi'){if(m.v!==BUILD_NUM){mpSend(c,{t:'no',r:'Version mismatch: you have build '+m.v+', the host has build '+BUILD_NUM+'. Update the app.'});setTimeout(()=>{try{c.close()}catch(x){}},400);return}
+   {const bn=mpBanned(m);if(bn){mpSend(c,{t:'no',r:bn});setTimeout(()=>{try{c.close()}catch(x){}},400);return}}
    if(MP.started&&MP.cfg&&MP.cfg.sd){mpSend(c,{t:'no',r:'This is a two-player Superduel. Wait for the next match.'});setTimeout(()=>{try{c.close()}catch(x){}},400);return}
    let s=1;while(s<5&&MP.pl[s])s++;if(s>=5){mpSend(c,{t:'no',r:'The room is full (5 players).'});setTimeout(()=>{try{c.close()}catch(x){}},400);return}
    me=MP.pl[s]={slot:s,conn:c,name:'',team:0,ent:null,dead:false,rsT:0,x:0,z:0,deaths:0};mpAssign(s,m.n,m.c);mpSend(c,{t:'wel',slot:s,code:MP.code,L:mpLobList()});mpLobbyUpdate();x85Joined(me);return}
@@ -11014,14 +11015,14 @@ function mpPatchModes(on){for(const id of['dm','ctf','mm']){const m=MODES.find(x
 {const ts0=showTeamSel;showTeamSel=function(){if(MP.on){TSD.style.display='none';P.team=MP.team;gmBegin();return}return ts0.apply(this,arguments)}}
 // ---------- host: start match ----------
 function mpHostStart(){let mode=LSS.mode;if(!['dm','ctf','wv','sd','mm'].includes(mode))return;if(!MP.peer)return;let sdm=0,mmm=0;if(mode=='mm'){mmm=1;mode='dm'}if(mode=='sd'){if(mpHumans().length!=2){mpSdWarn();return}sdm=1;mode='dm'}
- const cfg=sdm?Object.assign({},CFGV.sd,{teams:0,bots:0,sd:1}):mmm?Object.assign({},CFGV.mm,{teams:0,mm:1}):Object.assign({},CFGV[mode]);MP.mode=mode;MP.lv=LSS.lv;MP.cfg=cfg;MP.nb=mode=='wv'?0:(cfg.bots==null?3:cfg.bots);MP.started=true;
+ const cfg=sdm?Object.assign({},CFGV.sd,{teams:0,bots:0,sd:1}):mmm?Object.assign({},CFGV.mm,{teams:0,mm:1,sd:0}):Object.assign({},CFGV[mode],{mm:0,sd:0});MP.mode=mode;MP.lv=LSS.lv;MP.cfg=cfg;MP.nb=mode=='wv'?0:(cfg.bots==null?3:cfg.bots);MP.started=true;
  const ffa=mode=='dm'&&cfg.teams!=1;MP.team=mode=='wv'?0:ffa?-1:x85Pick(0);
  for(const p of MP.pl)if(p){p.team=mode=='wv'?0:ffa?200+p.slot:x85Pick(p.slot);p.ent=null;p.dead=false;p.score=0;p.kills=0;p.deaths=0}
  const names=mpHumans().map(p=>p.name);
  for(const p of MP.pl)if(p)mpSend(p.conn,{t:'start',lv:MP.lv,mode,cfg:Object.assign({},cfg,{bots:0}),slot:p.slot,team:p.team,names,nb:MP.nb,inf:MP.info,ff:MP.ff?1:0,en:MP.en===false?0:1});
  mpLocalLaunch()}
 function mpLocalLaunch(){mpFfSet(MP.ff);MP.on=true;MP.host=true;MP.cli=false;MP.evq.length=0;MP.corp.length=0;MP.pu.clear();MP.hostDead=false;MP.hostNid=mpNN();MP.snT=0;MP.lsOn=false;MPD.style.display='none';hideLS();$('ge').style.display='none';
- LSS.mode=MP.mode;LSS.lv=MP.lv;const keep=Object.assign({},CFGV[MP.mode]);Object.assign(CFGV[MP.mode],MP.cfg);MP.launching=true;try{gmLaunch()}finally{MP.launching=false;Object.assign(CFGV[MP.mode],keep)}
+ LSS.mode=MP.mode;LSS.lv=MP.lv;const keep=Object.assign({},CFGV[MP.mode]);Object.assign(CFGV[MP.mode],MP.cfg);MP.launching=true;try{gmLaunch()}finally{MP.launching=false;cfgRestore(CFGV[MP.mode],keep)}
  mpFixWeapon();mpNeedClick()}
 function mpFixWeapon(){try{const w=WP[cur];if(w&&(w.gren||w.spw||w.ctl))sel(0)}catch(x){}}
 // ---------- build hook: bots, proxies ----------
@@ -11089,7 +11090,7 @@ function mpCliMsg(m){if(!m)return;
  else if(m.t=='lobby'){mpCliLobby()}}
 function mpPlace(r){if(r.nid)MP.myNid=r.nid;P.pos.set(r.x,0,r.z);P.jy=0;P.jv=0;P.vel.set(0,0,0);P.yaw=r.yaw||0;P.pitch=0;P.safe=tm+2.5;P.out=false}
 function mpCliStart(m){MP.on=true;MP.cli=true;MP.host=false;MP.slot=m.slot;MP.team=m.team;MP.mode=m.mode;MP.lv=m.lv;MP.cfg=m.cfg;MP.names=m.names;MP.info=m.inf||MP.info;mpFfSet(!!m.ff);MP.en=m.en!==0;MP.myNid=null;MP.pu.clear();MP.deadWait=false;MP.rsq=null;MP.lastMe=null;MPD.style.display='none';hideLS();$('ge').style.display='none';TSD.style.display='none';
- LSS.mode=m.mode;LSS.lv=m.lv;const keep=Object.assign({},CFGV[m.mode]);Object.assign(CFGV[m.mode],m.cfg);MP.launching=true;try{gmLaunch()}finally{MP.launching=false;Object.assign(CFGV[m.mode],keep)}mpFixWeapon();MP.snapAt=performance.now();mpNeedClick()}
+ LSS.mode=m.mode;LSS.lv=m.lv;const keep=Object.assign({},CFGV[m.mode]);Object.assign(CFGV[m.mode],m.cfg);MP.launching=true;try{gmLaunch()}finally{MP.launching=false;cfgRestore(CFGV[m.mode],keep)}mpFixWeapon();MP.snapAt=performance.now();mpNeedClick()}
 function mpRmPuppet(e){try{sc.remove(e.g)}catch(x){}let i=E.indexOf(e);if(i>=0)E.splice(i,1);i=GM.bots.indexOf(e);if(i>=0)GM.bots.splice(i,1);MP.pu.delete(e.nid)}
 function mpClientTick(dt){GM.msgT-=dt;if(GM.ban){GM.ban.tm-=dt;if(GM.ban.tm<=0)GM.ban=null}GM.t+=dt;
   if(GM.tm&&GM.items)for(const it of GM.items){const a=it.mesh;if(!a)continue;if(it.done){a.visible=false;continue}a.visible=!(it.car==='P');if(it.car&&it.car!=='P'){a.position.set(it.car.root.x,2.3,it.car.root.z)}else a.position.set(it.pos.x,0,it.pos.z);const cl2=a.userData.cloth;if(cl2)cl2.rotation.y=Math.sin(tm*3+it.team)*.25}
@@ -11335,13 +11336,14 @@ function mpSendSnap(){const ents=[],now=performance.now();const hd=!mpHostAlive(
  ents.push([MP.hostNid,hk,P.team,mpR2(P.pos.x),mpR2(P.pos.z),mpR2(P.yaw+Math.PI),mpR2(P.pitch),hd?1:0,GM.sc[0]|0,0,mpR2(P.jy||0),mpLocalFl(),Math.max(0,Math.round(P.hp)),mpWpIdx()]);
  for(const e of E){if(e.team==null||e.net==3)continue;const dead=e.hp<=0||e.dead;
   if(e.net==2){const q=e.sb&&e.sb[e.sb.length-1];ents.push([mpNid(e),mpKit(e),e.team,mpR2(q?q.x:e.root.x),mpR2(q?q.z:e.root.z),mpR2(q?q.a:e.yaw),mpR2(q?q.b:0),dead?1:0,e.score|0,e.pid,mpR2(q?q.y:e.gy||0),q?q.f:0,Math.max(0,Math.round(e.hp)),e.wi==null?2:e.wi])}
-  else{let fl=(e.bl>.5?F_CR:0)|((e.ai>.5||e.ah>0)?F_RDY:0);ents.push([mpNid(e),mpKit(e),e.team,mpR2(e.root.x),mpR2(e.root.z),mpR2(e.yaw),mpR2(e.tp?mpAiPitch(e):0),dead?1:0,e.score|0,e.pid==null?-1:e.pid,mpR2(e.gy||0),fl,Math.max(0,Math.round(e.hp)),e.wp||'m4'])}}
- for(const e of spawned){if(e.net||!E.includes(e)||!e.mpItem)continue;const dead=e.hp<=0||e.dead;ents.push([mpNid(e),'n:'+e.mpItem,99,mpR2(e.root.x),mpR2(e.root.z),mpR2(e.yaw),mpR2(e.tp?mpAiPitch(e):0),dead?1:0,0,-2,mpR2(e.gy||0),(e.bl>.5?F_CR:0)|((e.ai>.5||e.ah>0)?F_RDY:0),Math.max(0,Math.round(e.hp)),e.wp||'m4'])}
+  else{let fl=(e.bl>.5?F_CR:0)|((e.ai>.5||e.ah>0)?F_RDY:0);ents.push([mpNid(e),mpKit(e),e.team,mpR2(e.root.x),mpR2(e.root.z),mpR2(x9NetYaw(e)),mpR2(e.tp?mpAiPitch(e):0),dead?1:0,e.score|0,e.pid==null?-1:e.pid,mpR2(e.gy||0),fl,Math.max(0,Math.round(e.hp)),e.wp||'m4'])}}
+ for(const e of spawned){if(e.net||!E.includes(e)||!e.mpItem)continue;const dead=e.hp<=0||e.dead;ents.push([mpNid(e),'n:'+e.mpItem,99,mpR2(e.root.x),mpR2(e.root.z),mpR2(x9NetYaw(e)),mpR2(e.tp?mpAiPitch(e):0),dead?1:0,0,-2,mpR2(e.gy||0),(e.bl>.5?F_CR:0)|((e.ai>.5||e.ah>0)?F_RDY:0),Math.max(0,Math.round(e.hp)),e.wp||'m4'])}
  const base={t:'s',T:mpR2(GM.t),hts:now,sc:GM.sc,e:ents,ev:MP.evq.splice(0)};
  {const sb=[];let cnt=0;for(const[id,bl]of MP.sobj){for(let i=0;i<bl.length&&cnt<30;i++){const b=bl[i];if(b.dead)continue;const l=b.mpS,p=b.p,q=b.q;if(l&&Math.abs(l[0]-p.x)+Math.abs(l[1]-p.y)+Math.abs(l[2]-p.z)+Math.abs(l[3]-q.x)+Math.abs(l[4]-q.y)+Math.abs(l[5]-q.z)+Math.abs(l[6]-q.w)<.004)continue;b.mpS=[p.x,p.y,p.z,q.x,q.y,q.z,q.w];cnt++;sb.push([id,i,mpR2(p.x),mpR2(p.y),mpR2(p.z),Math.round(q.x*1e3)/1e3,Math.round(q.y*1e3)/1e3,Math.round(q.z*1e3)/1e3,Math.round(q.w*1e3)/1e3])}}
   if(sb.length)base.sb=sb;MP.soT=(MP.soT||0)+1;if(MP.soT>=25){MP.soT=0;const al=[];for(const[id,bl]of MP.sobj)if(bl.some(b=>!b.dead))al.push(id);base.so=al}}
  if(GM.items&&GM.items.length&&GM.tm)base.it=GM.items.map(it=>[it.team,it.atHome?1:0,it.car==='P'?MP.hostNid:it.car?mpNid(it.car):-1,mpR1(it.pos.x),mpR1(it.pos.z),it.done?1:0]);
  if(GM.mode=='wv'&&WV.on)base.wv=[WV.w,WV.st,mpR1(WV.t),WV.brk||0,WV.boss?1:0,WV.q.length,WV.alive,GM.k|0,WV.dr.filter(d=>!d.done).map(d=>[d.id||(d.id=mpNN()),mpR1(d.pos.x),mpR1(d.pos.z)])];
+ try{if(SPD.l.length)base.sp=spdNet()}catch(x){}
  for(const p of MP.pl){if(!p||!p.conn||!p.conn.open)continue;try{const dc=p.conn.dataChannel;if(dc&&dc.bufferedAmount>96000)continue}catch(x){}
   const e=p.ent;base.me=e?{hp:Math.max(0,Math.ceil(e.hp)),k:e.kills|0,d:p.deaths|0,sc:e.score|0}:null;mpSend(p.conn,base)}}
 function mpMkPuppet(id,kit,team,x,z,yaw,pid){const K=mpKitFrom(kit);if(pid>=0)K.tm=mpTintKit(K.tm,mpPC(pid),!!(GM.tm&&team<2));const e=mkE(x,z,yaw,0,K);e.net=1;e.nid=id;e.team=team;e.pid=pid;e.role='A';e.score=0;e.gmi=MP.pu.size;e.hp=100;e.tp.set(x,1.4,z);MP.pu.set(id,e);if(pid==-1||pid==null)GM.bots.push(e);return e}
@@ -12401,7 +12403,7 @@ function loop(now){requestAnimationFrame(loop);const rdt=Math.min((now-last)/100
  if(rlT>0){rlT-=dt;if(rlT<=0)finRl()}
  if(!pd&&playing&&!paused&&P.hp>0&&P.hp<100&&tm-P.dmgT>=6&&!(GM.on&&GM.mode=='wv'&&GM.cfg&&GM.cfg.heal===0))P.hp=Math.min(PHMX(),P.hp+10*dt);
  if(gk){gk.t+=dt;if(gk.rel&&gk.t>=.45){throwG(gk.t);gk=null;VG.forEach((g,k)=>g.visible=k==cur)}else if(gk.t>=2.8){boom(P.pos.clone().setY(1.2));hitP(60,'blast');gk=null;VG.forEach((g,k)=>g.visible=k==cur)}}
- if(fire&&w.auto&&playing)shoot();if(w.bow){if(fire&&playing&&swT<=0)bd=Math.min(1,bd+dt/.8);else if(bd>0){if(bd>.15)loose(bd);bd=0}}else bd=0;
+ if(fire&&w.auto&&playing)shoot();if(w.bow){if(fire&&playing&&swT<=0)bd=Math.min(1,bd+dt/.8);else if(bd>0){loose(Math.max(bd,.35));bd=0}}else bd=0;
  if(qd&&!qo&&now-qd>105){qo=true;menuOpen()}try{waterStep(dt,rdt)}catch(x){console.warn("water",x)}const bob=Math.sin(P.wob*2)*.012*Math.min(1,sv/4)*(1-P.ads*.8);
  cam.position.set(P.pos.x+Math.cos(P.yaw)*P.lean*.4,(WSW?WCY:P.eyeH+P.jy)-Math.abs(P.lean)*.07+bob+CNX.dy,P.pos.z-Math.sin(P.yaw)*P.lean*.4);cam.rotation.set(Math.max(-1.54,Math.min(1.54,P.pitch+P.kick+PW.vx+CNX.dpit)),P.yaw+PW.vy+CNX.dyaw,-P.lean*.2+PW.vz+CNX.roll);if(pd)pdCam(paused?0:rdt);
  const fov=75+(jFov(w)-75)*P.ads+(P.fovk||0)+PW.sm*10+CNX.fov;if(Math.abs(cam.fov-fov)>.05){cam.fov=fov;cam.updateProjectionMatrix()}
@@ -17787,14 +17789,18 @@ function muteAll(on){MUTEALL=on;try{localStorage.setItem('jmod_muteall',on?'1':'
 // Enter sends, Enter on an empty line cancels. The box fades two seconds after you send or cancel; the last 8 messages show.
 const CHT={L:[],open:false,hideT:0,el:null,log:null,inp:null};
 function chtUI(){if(CHT.el)return;const d=document.createElement('div');d.style.cssText='position:fixed;left:14px;bottom:120px;width:min(420px,70vw);z-index:99010;pointer-events:none;font:600 14px system-ui,sans-serif;opacity:0;transition:opacity .5s';
- const lg=document.createElement('div');lg.style.cssText='display:flex;flex-direction:column;gap:3px;margin-bottom:6px';const ip=document.createElement('input');ip.maxLength=120;ip.placeholder='Say something · Enter to send';ip.style.cssText='display:none;width:100%;box-sizing:border-box;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:rgba(8,12,18,.82);color:#fff;font:600 14px system-ui,sans-serif;outline:none;pointer-events:auto';
- d.append(lg,ip);document.body.append(d);CHT.el=d;CHT.log=lg;CHT.inp=ip;
+ const lg=document.createElement('div');lg.style.cssText='display:flex;flex-direction:column;gap:3px;margin-bottom:6px';
+ // the typing box lives in its own little frame, so no key typed into it can ever reach the game's shortcuts
+ const fr=document.createElement('iframe');fr.setAttribute('aria-label','Chat');fr.style.cssText='display:none;width:100%;height:38px;border:0;background:transparent;pointer-events:auto';
+ d.append(lg,fr);document.body.append(d);CHT.el=d;CHT.log=lg;CHT.fr=fr;
+ const doc=fr.contentDocument;doc.open();doc.write('<!DOCTYPE html><html><body style="margin:0;background:transparent"><input maxlength="120" placeholder="Say something · Enter to send" style="width:100%;box-sizing:border-box;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:rgba(8,12,18,.82);color:#fff;font:600 14px system-ui,sans-serif;outline:none"></body></html>');doc.close();
+ const ip=doc.querySelector('input');CHT.inp=ip;
  ip.addEventListener('keydown',e=>{e.stopPropagation();if(e.key=='Enter'){e.preventDefault();const t=ip.value.trim();chtClose();if(t)chtSend(t)}else if(e.key=='Escape'){e.preventDefault();chtClose()}});
- ip.addEventListener('keyup',e=>e.stopPropagation());}
+ ip.addEventListener('blur',()=>{setTimeout(()=>{try{if(CHT.open&&fr.contentDocument.activeElement!==ip)ip.focus()}catch(x){}},0)});}
 function chtRender(){chtUI();CHT.log.innerHTML='';for(const m of CHT.L.slice(-8)){const r=document.createElement('div');r.style.cssText='background:rgba(8,12,18,.6);padding:3px 9px;border-radius:5px;text-shadow:0 1px 2px #000;color:#e6edf3;word-wrap:break-word';r.innerHTML='<span style="color:'+m.c+'">'+mpEsc(m.n)+':</span> '+mpEsc(m.x);CHT.log.append(r)}}
 function chtShow(sec){chtUI();CHT.el.style.opacity=1;CHT.hideT=Math.max(CHT.hideT,performance.now()+sec*1000)}
-function chtOpen(){if(!MP.on)return;chtUI();CHT.open=true;for(const k in keys)keys[k]=0;fire=false;CHT.inp.style.display='block';CHT.inp.value='';CHT.el.style.opacity=1;CHT.hideT=1e15;setTimeout(()=>CHT.inp.focus(),0)}
-function chtClose(){CHT.open=false;CHT.inp.style.display='none';CHT.inp.blur();CHT.hideT=performance.now()+2000;try{rd.domElement.focus()}catch(x){}}
+function chtOpen(){if(!MP.on)return;chtUI();CHT.open=true;for(const k in keys)keys[k]=0;fire=false;keys.RMB=0;CHT.fr.style.display='block';CHT.inp.value='';CHT.el.style.opacity=1;CHT.hideT=1e15;try{document.exitPointerLock()}catch(x){}setTimeout(()=>{try{CHT.fr.contentWindow.focus();CHT.inp.focus()}catch(x){}},0)}
+function chtClose(){CHT.open=false;CHT.fr.style.display='none';try{CHT.inp.blur()}catch(x){}try{window.focus()}catch(x){}for(const k in keys)keys[k]=0;CHT.hideT=performance.now()+2000;try{rd.domElement.focus()}catch(x){}}
 function chtCol(s){try{const tm_=MP.pl[s]&&MP.pl[s].team!=null?MP.pl[s].team:(s===MP.slot?MP.team:null);if(GM.on&&GM.tm&&(tm_===0||tm_===1))return '#'+new T.Color(TCX[tm_]).getHexString()}catch(x){}return ['#ffd27a','#7fd0ff','#9dff8a','#ff9ad0','#c9a8ff'][s%5]}
 function chtAdd(s,x){CHT.L.push({n:mpName(s)||('Player '+(s+1)),x,c:chtCol(s)});if(CHT.L.length>40)CHT.L.splice(0,CHT.L.length-40);chtRender();if(!CHT.open)chtShow(6);try{sfx(1400,.04,.12,0)}catch(x){}}
 function chtSend(x){x=String(x).slice(0,120);chtAdd(MP.slot,x);const m={t:'x85',k:'chat',x};if(MP.cli)mpSend(MP.conn,m);else{m.s=MP.slot;mpBcast(m)}}
@@ -18016,19 +18022,22 @@ function spdPose(s,dt){const ra=s.mode=='dead';if(!ra){spdFrame(s);s.g.position.
   spdSeg(L.m1,L.H,L.K,L.m1.userData.r);spdSeg(L.m2,L.K,L.F,L.m2.userData.r);spdSeg(L.z1,L.H,L.K,L.z1.userData.r);spdSeg(L.z2,L.K,L.F,L.z2.userData.r);L.kn.position.copy(L.K);L.ft.position.copy(L.F)}}
 // ---------- thinking and moving ----------
 const SPHOS=['enemy','insurgent','highcrim'],SPCALM=['civilian','paramedic','construction'];
-function spdSee(s){if(!playing||pd||P.out||RSN>0)return null;if(PW&&PW.act===5)return null;const dx=P.pos.x-s.p.x,dz=P.pos.z-s.p.z,d=Math.hypot(dx,dz);if(d>45)return null;
- const want=SPHOS.includes(s.beh)||s.agro>0;if(!want)return null;if(s.lock||d<9)return{dx,dz,d};const ey=P.eyeH+(P.jy||0);if(clearLine(s.p.x,s.p.y+.4,s.p.z,P.pos.x,ey,P.pos.z)){s.lock=1;return{dx,dz,d}}return null}
+function spdSee(s){if(!playing&&!(MP.on&&MP.host))return null;if(RSN==2)return null;const want=SPHOS.includes(s.beh)||s.agro>0;if(!want)return null;
+ // everyone the spider can hunt: you (unless NPCs ignore you) and, in multiplayer, the other players
+ const C=[];if(!pd&&!P.out&&RSN==0&&!(PW&&PW.act===5))C.push({x:P.pos.x,y:(P.jy||0),z:P.pos.z,ey:P.eyeH+(P.jy||0),ent:null});
+ if(MP.on&&MP.host)for(const p of MP.pl){const e=p&&p.ent;if(e&&e.hp>0&&!p.dead&&!e.invOn)C.push({x:e.root.x,y:e.gy||0,z:e.root.z,ey:(e.gy||0)+1.6,ent:e})}
+ let best=null,bd=1e9;for(const c of C){const d=Math.hypot(c.x-s.p.x,c.z-s.p.z);if(d>45)continue;const pref=(s.tgE===c.ent?-2:0);if(d+pref<bd){if(!(s.lock||d<9)&&!clearLine(s.p.x,s.p.y+.4,s.p.z,c.x,c.ey,c.z))continue;bd=d+pref;best=c}}
+ if(!best)return null;s.lock=1;s.tgE=best.ent;return{dx:best.x-s.p.x,dz:best.z-s.p.z,d:Math.hypot(best.x-s.p.x,best.z-s.p.z),ty:best.y,ent:best.ent}}
 function spdSet(s,m,T_){s.mode=m;s.st=0;s.mT=T_||0}
 function spdHiss(s,g){const d=s.p.distanceTo(P.pos);if(d<35)try{sfx(5200,.5,g/(1+d*.15),1);sfx(2600,.35,g*.6/(1+d*.15),1)}catch(x){}}
 function spdAI(s,dt){s.st+=dt;s.biteA=Math.max(0,(s.biteA||0)-dt*5);if(RSN==2){s.want=0;return}const tg=spdSee(s);if(s.flinch>0){s.flinch-=dt;s.want=0;return}
- const pf=(P.jy||0);
  if(s.mode=='climb'||s.air)return;
  if(!tg){if(s.mode!='idle'&&s.mode!='flee')spdSet(s,'idle');s.lock=s.lock&&s.st<6?s.lock:0;
   if(s.mode=='flee'&&s.st>5)spdSet(s,'idle');
   if(s.mode=='flee'){s.want=5.5;s.wy=Math.atan2(s.p.x-P.pos.x,s.p.z-P.pos.z);return}
   // wandering: short creeping runs, then long still pauses with the odd twitch
   s.wT-=dt;if(s.wT<=0){s.wT=1.2+Math.random()*3.5;s.wgo=Math.random()<.45;s.wy=s.yaw+(Math.random()-.5)*2.4}s.want=s.wgo?1.4:0;return}
- const dy=P.pos.y+pf-s.p.y;s.wy=Math.atan2(tg.dx,tg.dz);
+ const pf=tg.ty||0,dy=pf-s.p.y;s.wy=Math.atan2(tg.dx,tg.dz);
  switch(s.mode){
   case'idle':case'flee':spdSet(s,'chase');spdHiss(s,.15);break;
   case'chase':{s.want=7.4;s.wy+=Math.sin(s.tw*6.5)*.22*Math.min(1,tg.d/6);
@@ -18039,7 +18048,7 @@ function spdAI(s,dt){s.st+=dt;s.biteA=Math.max(0,(s.biteA||0)-dt*5);if(RSN==2){s
    if(tg.d<1.25&&Math.abs(dy)<1.4)spdSet(s,'bite');break}
   case'freeze':s.want=0;if(s.st>s.mT||tg.d<5)spdSet(s,'chase');break;
   case'rear':s.want=0;if(s.st>s.mT){const d=Math.max(.5,tg.d-.7),sp=Math.min(9,d*2.1+1.5);s.v.set(tg.dx/tg.d*sp,3.1,tg.dz/tg.d*sp);s.air=1;s.pn=1;s.pnT=tm+2.2;spdSet(s,'chase')}break;
-  case'bite':s.want=0;if(tg.d>1.7||Math.abs(dy)>1.6){spdSet(s,'chase');break}if(tm>(s.biteT||0)){s.biteT=tm+.75+Math.random()*.3;s.biteA=1;s.lunge=.12;const L=tg.d||1;hitP(14+Math.random()*7,'bite',V(tg.dx/L,0,tg.dz/L));try{sfx(180,.09,.35,1);sfx(900,.05,.2,1)}catch(x){}}break}}
+  case'bite':s.want=0;if(tg.d>1.7||Math.abs(dy)>1.6){spdSet(s,'chase');break}if(tm>(s.biteT||0)){s.biteT=tm+.75+Math.random()*.3;s.biteA=1;s.lunge=.12;const L=tg.d||1;{const dmg=14+Math.random()*7,dv=V(tg.dx/L,0,tg.dz/L);if(tg.ent){ATK=null;hurt(tg.ent,2,.5,dv,dmg)}else hitP(dmg,'bite',dv)}try{sfx(180,.09,.35,1);sfx(900,.05,.2,1)}catch(x){}}break}}
 function spdLook(s,yw,dt,rate){let d=yw-s.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));s.yaw+=Math.max(-rate*dt,Math.min(rate*dt,d))}
 const _sM=new T.Matrix4(),_sX=V(),_sY=V(),_sZ=V();
 function spdQ(q,X,Y,Z){_sM.makeBasis(X,Y,Z);q.setFromRotationMatrix(_sM)}
@@ -18171,6 +18180,185 @@ function mmEnd(why){const L=mmScores().sort((a,b)=>b.s-a.s);const w=L[0];if(L[1]
 // touch screen: the move stick only takes the bottom-left quarter, the look area gets the rest
 try{tcMoveZ.style.cssText='left:0;top:50%;width:50%;bottom:0';tcLookZ.style.cssText='left:0;top:12%;right:0;bottom:0';tcL.insertBefore(tcLookZ,tcMoveZ)}catch(x){console.warn('touch zones',x)}
 {const o=gmBegin;gmBegin=function(){const r=o.apply(this,arguments);try{if(MP.on&&MP.cli&&GM.mm){X7.mm.id=null;MPMM.nm=''}}catch(x){}return r}}
+
+// =====================================================================================
+// Build 90: one shared world in multiplayer, admin tools, aim that matches the shot, fixes
+// =====================================================================================
+const Q9={snapBad:0,badT:0,rsyT:0,shots:0,arT:0};
+// ---------- settings for a mode are put back exactly as they were (no leftover Marked Man / Superduel flags) ----------
+function cfgRestore(o,keep){for(const k of Object.keys(o))if(!(k in keep))delete o[k];Object.assign(o,keep)}
+// ---------- every match has a number; anything from another match is ignored and the player is brought back in line ----------
+MP.mid=0;
+{const o=mpHostStart;mpHostStart=function(){MP.lsMode=LSS.mode;MP.mid=(MP.mid|0)+1;return o.apply(this,arguments)}}
+{const o=mpRematch;mpRematch=function(){MP.mid=(MP.mid|0)+1;return o.apply(this,arguments)}}
+{const o=mpSend;mpSend=function(c,m){if(m&&MP.host&&(m.t=='start'||m.t=='s'))m.mid=MP.mid|0;return o.apply(this,arguments)}}
+{const o=mpCliStart;mpCliStart=function(m){MP.mid=m.mid|0;Q9.snapBad=0;let err=null;try{try{gmStop()}catch(x){}o.apply(this,arguments)}catch(x){err=x;console.error('mp start',x)}
+  if(err){setTimeout(()=>{try{try{gmStop()}catch(x){}o.call(this,m)}catch(x2){console.error('mp start retry',x2);mpLeave('Could not load the host\'s level ('+(x2&&x2.message||'error')+').')}},400)}}}
+{const o=mpApplySnap;mpApplySnap=function(m){if(m&&m.mid!=null&&m.mid!==(MP.mid|0)){const now=performance.now();if(!Q9.snapBad)Q9.badT=now;Q9.snapBad++;
+   if(now-Q9.badT>1200&&now-Q9.rsyT>3000){Q9.rsyT=now;mpSend(MP.conn,{t:'x85',k:'rsy'})}return}Q9.snapBad=0;const r=o.apply(this,arguments);try{if(m.sp)spdNetApply(m.sp)}catch(x){console.warn('spider net',x)}return r}}
+function mpResync(p){if(!MP.on||!MP.started||!p)return;if(p.ent){const e=p.ent;try{sc.remove(e.g)}catch(x){}const i=E.indexOf(e);if(i>=0)E.splice(i,1);p.ent=null}x85LateStart(p)}
+// ---------- only the host changes the level, the mode or resets it, and when he does it happens for everybody ----------
+let X9LV=0;
+function mpHostSetLevel(n){if(!MP.host||!MP.on)return;MP.lv=n;LSS.lv=n;note('Changing the level for everyone…');setTimeout(()=>{try{mpRematch()}catch(x){console.error(x)}},60)}
+{const o=setLevel;setLevel=function(n){if(MP.on&&!MP.launching&&!X9LV){if(n===EDL){note('The level editor is not available in multiplayer.');return}if(MP.host){mpHostSetLevel(n==null?curLV:n);return}note('Only the host can change or reset the level.');return}x9WorldReset();return o.apply(this,arguments)}}
+{const o=gmRestart;gmRestart=function(){if(MP.on){if(MP.host){mpRematch();return}note('Only the host can restart the match.');return}return o.apply(this,arguments)}}
+{const o=gmStop;gmStop=function(){try{x9WorldReset()}catch(x){}return o.apply(this,arguments)}}
+// everything left over from the last level or mode is cleared away (single player too)
+function x9WorldReset(){try{const M=X7.mm;M.id=null;M.hold={};if(M.done)M.done.clear();x7MmOff()}catch(x){}
+ try{MMX.id=null;for(const b of MMX.beam){sc.remove(b.g);sc.remove(b.L)}MMX.beam.length=0}catch(x){}
+ try{for(const e of E)x9ShellSweep(e,true)}catch(x){}
+ try{for(const a of ARC){sc.remove(a.l)}ARC.length=0}catch(x){}
+ try{for(const s of MZF.p){s.t=0;s.m.visible=false}if(MZF.L)MZF.L.intensity=0}catch(x){}
+ try{MPMM.last=undefined;MPMM.nm=''}catch(x){}try{for(const a of X9A.L)sc.remove(a.g);X9A.L.length=0}catch(x){}}
+// ---------- Marked Man shapes: never left behind on a body that is gone, dead, hidden or no longer an opponent ----------
+{const o=hmShell;hmShell=function(e,key,ls){const r=o.apply(this,arguments);try{const S=e.hm&&e.hm.sh&&e.hm.sh[key];if(S)for(const m of S)m.userData.x9k=key}catch(x){}return r}}
+function x9ShellSweep(e,all){if(!e||!e.g)return;const S=e.hm&&e.hm.sh;for(let i=e.g.children.length-1;i>=0;i--){const c=e.g.children[i],k=c.userData&&c.userData.x9k;if(!k)continue;const keep=!all&&S&&S[k]&&S[k].includes(c);if(!keep)e.g.remove(c)}if(all&&S){S.mmx=null;S.mmg=null}}
+{const o=mmTick;mmTick=function(dt){const r=o.apply(this,arguments);try{const act=GM.on&&GM.mm&&!GM.over?X7.mm.id:null,me=mmLocal(),mm=act!=null?mmEnt(act):null;
+  for(const e of E){if(!e.g)continue;const alive=e.hp>0&&!e.dead&&e.g.visible&&!e.invOn&&!e.tpHide;
+   // the white glow belongs to whoever is marked, bot or player
+   if(e.hm){const has=!!(e.hm.sh&&e.hm.sh.mmg),on=alive&&e===mm;if(on&&!has)hmShell(e,'mmg',[[MMX.gl,.03,6]]);else if(!on&&has&&e!==TPV.e)hmShell(e,'mmg',null);
+    const hx=!!(e.hm.sh&&e.hm.sh.mmx),ox=!!me&&alive&&!e.self&&(GM.bots.includes(e)||!!e.net);if(hx&&!ox)hmShell(e,'mmx',null)}
+   x9ShellSweep(e,!(GM.on&&GM.mm))}}catch(x){}return r}}
+// ---------- grenades and explosions from other players really hurt, and only the host decides the damage ----------
+let X9BC=0;
+{const o=ffBlock;ffBlock=function(e){if(X9BC&&e&&e.net)return true;return o.apply(this,arguments)}}
+{const o=boom;boom=function(p,pw,src){if(MP.on&&MP.cli){X9BC=1;try{return o.apply(this,arguments)}finally{X9BC=0}}return o.apply(this,arguments)}}
+{const o=x85HostMsg;x85HostMsg=function(me,m){if(m.k=='bx'&&MP.host&&m.p){const p=V(m.p[0],m.p[1],m.p[2]),pw=Math.min(3,m.w||1);x86RB=1;const a0=ATK;ATK=me.ent||null;try{boom(p,pw,me.ent||null)}catch(x){console.warn('remote blast',x)}finally{ATK=a0;x86RB=0}m.s=me.slot;mpBcast(m,me);return}
+  if(m.k=='rsy'){mpResync(me);return}
+  if(m.k=='spdh'){const s=SPD.l.find(z=>z.nid===m.id);if(s&&!s.dead){const a0=ATK;ATK=me.ent||null;try{spdHurt(s,V(m.d[0],m.d[1],m.d[2]),Math.min(400,+m.g||0),null)}finally{ATK=a0}}return}
+  if(m.k=='dbg'){me.dbgInv=!!m.inv&&MP.dbg!==false;return}
+  if(m.k=='ax'){m.s=me.slot;x9ArrowSpawn(m);mpBcast(m,me);return}
+  if(m.k=='chat'&&MP.mute&&MP.mute.has(me.slot)){mpSend(me.conn,{t:'x85',k:'note',x:'The host has muted your chat.'});return}
+  return o.apply(this,arguments)}}
+// a player's own Invincibility only counts when the host allows debug features
+{const o=mpProxyHurt;mpProxyHurt=function(e){const p=MP.pl[e.pid];if(p&&p.dbgInv&&MP.dbg!==false)return;return o.apply(this,arguments)}}
+// ---------- who may spawn, and whether debug features are allowed for the other players ----------
+MP.spawnHost=false;MP.dbg=true;MP.mute=new Set();MP.ban=new Set();MP.lock=false;
+{const o=mpHostSpawn;mpHostSpawn=function(p,m){if(MP.spawnHost){mpSend(p.conn,{t:'x85',k:'note',x:'Only the host can spawn things in this game.'});return}return o.apply(this,arguments)}}
+function x9Rules(){return{sp:MP.spawnHost?1:0,dbg:MP.dbg===false?0:1}}
+function x9RulesOut(){if(MP.host)mpBcast({t:'x85',k:'rules',r:x9Rules()})}
+function x9RulesIn(r){if(!r)return;MP.spawnHost=!!r.sp;MP.dbg=!!r.dbg;if(!MP.dbg)x9DbgOff()}
+function x9DbgOff(){let any=false;for(const k of['inv','nr','ia']){if(opt[k]){opt[k]=false;any=true}}try{if(nc){ncTog();any=true}}catch(x){}try{if(RSN!==0){RSN=0;REAS=true;any=true}}catch(x){}if(any)note('The host turned debug features off.');x9DbgTell()}
+function x9DbgTell(){if(MP.on&&MP.cli)mpSend(MP.conn,{t:'x85',k:'dbg',inv:!!opt.inv})}
+{const o=x85CliMsg;x85CliMsg=function(m){const k=m.k;
+  if(k=='rules'){x9RulesIn(m.r);return}
+  if(k=='note'){note(String(m.x||'').slice(0,160));return}
+  if(k=='kick'){mpLeave(m.x||'The host removed you from the game.');return}
+  if(k=='mig'){x9MigJoin(m);return}
+  if(k=='mkhost'){x9MigHost(m);return}
+  if(k=='ax'){if(m.s!==MP.slot)x9ArrowSpawn(m);return}
+  if(k=='cln'){try{Q9.cln=1;pKt('KeyN')}catch(x){}finally{Q9.cln=0}return}
+  if(k=='tpme'){try{P.pos.set(m.x,0,m.z);P.jy=m.y||0;P.vel.set(0,0,0);note('The host brought you to him.')}catch(x){}return}
+  return o.apply(this,arguments)}}
+{const o=mpCliStart;mpCliStart=function(m){if(m&&m.rules)x9RulesIn(m.rules);const r=o.apply(this,arguments);setTimeout(x9DbgTell,800);return r}}
+{const o=mpSend;mpSend=function(c,m){if(m&&MP.host&&m.t=='start')m.rules=x9Rules();return o.apply(this,arguments)}}
+// clients cannot use debug cheats or the Debug tab when the host blocks them
+function x9DbgBlocked(){return MP.on&&MP.cli&&MP.dbg===false}
+{const o=x8Cmd;x8Cmd=function(c){if(x9DbgBlocked()&&/^(noreload|ammo|powers|noclip|notarget|nobrain|god|godmode|buddha|kingme)$/.test(String(c||'').toLowerCase())){note('The host has turned debug features off.');return true}return o.apply(this,arguments)}}
+{const o=iFrame;iFrame=function(r){const q=o.apply(this,arguments);try{if(x9DbgBlocked()&&(opt.inv||opt.nr||opt.ia))x9DbgOff();if(MP.on&&MP.cli){const v=!!opt.inv;if(v!==Q9.lastInv){Q9.lastInv=v;x9DbgTell()}}}catch(x){}return q}}
+// rooms can be locked, and kicked players cannot come back into the same room
+function mpBanned(m){return MP.lock?'The room is locked.':MP.ban.has(mpClean(m.n||''))&&mpClean(m.n||'')?'The host removed you from this room.':null}
+// ---------- chat commands ----------
+{const o=chtSend;chtSend=function(x){const t=String(x||'').trim();if(t[0]=='/'){const c=t.slice(1).toLowerCase();if(c=='admin'){if(MP.host)admOpen();else note('Only the host can open the admin menu.')}else note('Unknown command: '+t);return}return o.apply(this,arguments)}}
+// ---------- Admin Context Menu (/admin) ----------
+const ADM={el:null,open:false};
+function admBtn(t,f,c){const b=document.createElement('button');b.textContent=t;b.style.cssText='margin:3px;padding:7px 10px;font:600 13px system-ui,sans-serif;color:#fff;border-radius:7px;cursor:pointer;border:1px solid '+(c||'rgba(120,170,230,.5)')+';background:rgba(30,60,100,.55)';b.onclick=ev=>{ev.stopPropagation();f()};return b}
+function admOpen(){if(!MP.host){note('Only the host can open the admin menu.');return}ADM.open=true;paused=true;playing=false;fire=false;try{document.exitPointerLock()}catch(x){}admPaint()}
+function admClose(){ADM.open=false;if(ADM.el)ADM.el.style.display='none';if(MP.on&&GM.on&&!GM.over){paused=false;playing=true;try{mpNeedClick()}catch(x){}}}
+function admPaint(){if(!ADM.el){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99995;display:none;align-items:center;justify-content:center;background:rgba(4,8,14,.78);font-family:system-ui,sans-serif;color:#e8f0f8';document.body.append(d);ADM.el=d;
+  addEventListener('keydown',e=>{if(!ADM.open)return;e.stopImmediatePropagation();if(e.code=='Escape')admClose()},true)}
+ const d=ADM.el;d.style.display='flex';d.innerHTML='';const c=document.createElement('div');c.style.cssText='width:min(720px,96vw);max-height:92vh;overflow:auto;padding:18px 20px;border-radius:14px;border:1px solid rgba(90,170,255,.4);background:rgba(10,18,30,.96)';
+ c.innerHTML='<div style="display:flex;justify-content:space-between;align-items:baseline"><div><div style="font-size:12px;letter-spacing:.3em;color:#8fa4b8">ROOM '+mpEsc(MP.code||'')+'</div><div style="font-size:24px;font-weight:800;letter-spacing:2px">ADMIN</div></div><div style="font-size:12px;color:#8fa4b8">Esc closes</div></div>';
+ const sec=t=>{const h=document.createElement('div');h.style.cssText='margin:14px 0 6px;font-size:12px;letter-spacing:.22em;color:#7fb4e6';h.textContent=t;c.append(h)};
+ sec('PLAYERS');
+ const hostRow=document.createElement('div');hostRow.style.cssText='padding:8px 10px;margin:4px 0;border-radius:8px;background:rgba(255,255,255,.05)';hostRow.innerHTML='<b style="color:'+mpPCss(0)+'">●</b> '+mpEsc(mpPN(0))+' <small style="color:#8fa4b8">(host — you)</small>';c.append(hostRow);
+ for(const p of MP.pl){if(!p)continue;const r=document.createElement('div');r.style.cssText='padding:8px 10px;margin:4px 0;border-radius:8px;background:rgba(255,255,255,.05)';const st=p.ent?(p.dead||p.ent.hp<=0?'down':Math.round(p.ent.hp)+' hp'):'in lobby';
+  r.innerHTML='<div><b style="color:'+mpPCss(p.slot)+'">●</b> '+mpEsc(p.name||mpPN(p.slot))+' <small style="color:#8fa4b8">'+st+(p.ent?' · '+(p.ent.kills|0)+' kills · '+(p.deaths|0)+' deaths':'')+(MP.mute.has(p.slot)?' · muted':'')+'</small></div>';const bx=document.createElement('div');bx.style.marginTop='4px';
+  bx.append(admBtn('Kick',()=>{admKick(p,false);admPaint()},'rgba(255,110,90,.6)'),admBtn('Kick and ban',()=>{admKick(p,true);admPaint()},'rgba(255,110,90,.6)'),admBtn('Make host',()=>{if(confirm('Hand the room to '+(p.name||mpPN(p.slot))+' and leave?'))admMakeHost(p)}),
+   admBtn(MP.mute.has(p.slot)?'Unmute chat':'Mute chat',()=>{if(MP.mute.has(p.slot))MP.mute.delete(p.slot);else MP.mute.add(p.slot);mpSend(p.conn,{t:'x85',k:'note',x:MP.mute.has(p.slot)?'The host muted your chat.':'The host unmuted your chat.'});admPaint()}),
+   admBtn('Bring to me',()=>{admBring(p);admPaint()}),admBtn('Respawn',()=>{if(p.ent&&p.ent.hp>0){p.ent.hp=0}else if(p.ent)p.rsT=0;admPaint()}));r.append(bx);c.append(r)}
+ if(!MP.pl.some(Boolean)){const n=document.createElement('div');n.style.cssText='color:#8fa4b8;font-size:13px;margin:4px 2px';n.textContent='Nobody else is in the room yet. Share the code '+MP.code+'.';c.append(n)}
+ sec('RULES');const rw=document.createElement('div');
+ rw.append(admBtn('Spawning: '+(MP.spawnHost?'Host only':'Everyone'),()=>{MP.spawnHost=!MP.spawnHost;x9RulesOut();admPaint()}),
+  admBtn('Debug features for players: '+(MP.dbg===false?'Off':'Allowed'),()=>{MP.dbg=MP.dbg===false;x9RulesOut();admPaint()}),
+  admBtn('Friendly fire: '+(MP.ff?'On':'Off'),()=>{MP.ff=!MP.ff;mpFfSet(MP.ff);admPaint();note('Friendly fire takes effect now; it also applies to the next match.')}),
+  admBtn('Superpower limits: '+(MP.en===false?'Off':'On'),()=>{MP.en=MP.en===false;mpBcast({t:'x85',k:'en',v:MP.en?1:0});admPaint()}),
+  admBtn('Room: '+(MP.lock?'Locked':'Open to join'),()=>{MP.lock=!MP.lock;admPaint()}));c.append(rw);
+ sec('MATCH');const mw=document.createElement('div');
+ mw.append(admBtn('Restart match',()=>{admClose();mpRematch()}),admBtn('Change map or mode',()=>{admClose();mpBackToLobby()}),admBtn('End match (everyone to lobby)',()=>{admClose();mpBackToLobby()}),
+  admBtn('Clear bodies and debris (everyone)',()=>{try{pKt('KeyN')}catch(x){}mpBcast({t:'x85',k:'cln'});note('Cleared for everyone')}),
+  admBtn('Remove everything spawned',()=>{try{for(const e of spawned.slice()){if(E.includes(e)){try{sc.remove(e.g)}catch(x){}E.splice(E.indexOf(e),1)}else if(e&&e.spdr)spdRemove(e)}spawned.length=0;for(const[id,bl]of Array.from(MP.sobj)){for(const b of bl)if(!b.dead)removeBody(b);MP.sobj.delete(id)}note('Removed everything that was spawned')}catch(x){console.warn(x)}}));c.append(mw);
+ const cl=admBtn('Close',admClose);cl.style.marginTop='14px';c.append(cl);d.append(c)}
+function admKick(p,ban){if(ban)MP.ban.add(mpClean(p.name||''));mpSend(p.conn,{t:'x85',k:'kick',x:ban?'The host removed you from this room.':'The host removed you from the game.'});setTimeout(()=>{try{p.conn.close()}catch(x){}if(MP.pl[p.slot]===p)mpDrop(p)},400);gmMsg((p.name||'A player')+' was removed by the host',3)}
+function admBring(p){if(!p.ent)return;const a=P.yaw,x=P.pos.x-Math.sin(a)*1.6,z=P.pos.z-Math.cos(a)*1.6;mpSend(p.conn,{t:'x85',k:'tpme',x:mpR2(x),z:mpR2(z),y:mpR2(P.jy||0)})}
+{const o=x85CliMsg;x85CliMsg=function(m){if(m.k=='en'){MP.en=m.v!==0;note('Superpower limits '+(MP.en?'ON':'OFF')+' (host)');return}return o.apply(this,arguments)}}
+// ---------- handing the room to another player (the old host leaves) ----------
+function admMakeHost(p){const code=mpGenCode();const mode=MP.lsMode||(MP.cfg&&MP.cfg.mm?'mm':MP.cfg&&MP.cfg.sd?'sd':MP.mode)||'dm';
+ const keep={code,lv:MP.lv|0,mode,cfg:MP.cfg||{},ff:MP.ff?1:0,en:MP.en===false?0:1,nb:MP.nb|0,rules:x9Rules(),started:!!MP.started,name:p.name||mpPN(p.slot)};
+ mpSend(p.conn,Object.assign({t:'x85',k:'mkhost'},keep));for(const q of MP.pl)if(q&&q!==p)mpSend(q.conn,{t:'x85',k:'mig',code,name:keep.name});admClose();note('Handing the room to '+keep.name+'…');setTimeout(()=>mpLeave('You handed the room to '+keep.name+'. The room code is now '+code+'.'),900)}
+function x9MigHost(m){try{const c=MP.conn;MP.conn=null;try{c&&c.close()}catch(x){}}catch(x){}MP.on=false;try{gmStop()}catch(x){}try{$('ge').style.display='none';paused=true;playing=false}catch(x){}
+ MP.mig=m;MP.host=true;MP.cli=false;MP.pl=[null,null,null,null,null];MP.info=[null,null,null,null,null];MP.slot=0;{const sv=mpSaved();mpAssign(0,sv.n,sv.c)}MP.tries=0;MP.started=false;MP.ff=!!m.ff;MP.en=m.en!==0;x9RulesIn(m.rules);
+ try{MP.peer&&MP.peer.destroy()}catch(x){}mpScreen('hostwait','You are the host now. Opening room '+m.code+'…');
+ let p;try{p=MP.peer=new Peer('jmod-'+m.code,mpPeerOpts())}catch(x){mpScreen('info','Could not open the room: '+x.message);return}
+ p.on('open',()=>{if(MP.peer!==p)return;MP.code=m.code;mpScreen('host','The other players are coming over. The match starts by itself.');const t0=performance.now();
+  const go=()=>{if(MP.peer!==p||MP.started)return;const n=MP.pl.filter(Boolean).length;if(n>=1&&performance.now()-t0>3500||performance.now()-t0>12000){try{LSS.mode=m.mode;LSS.lv=m.lv;const keepC=Object.assign({},CFGV[m.mode]||{});if(CFGV[m.mode])Object.assign(CFGV[m.mode],m.cfg||{});MP.lsOn=true;mpPatchModes(true);if(m.nb!=null&&CFGV[m.mode])CFGV[m.mode].bots=m.nb;TPK.go=true;try{mpHostStart()}finally{TPK.go=false;if(CFGV[m.mode])cfgRestore(CFGV[m.mode],keepC)}}catch(x){console.error('auto start',x)}}else setTimeout(go,700)};if(m.started)setTimeout(go,1200)});
+ p.on('error',e=>{if(MP.peer!==p)return;mpScreen('info',mpPeerErr(e))});p.on('connection',c=>mpHostConn(c))}
+function x9MigJoin(m){note((m.name||'Another player')+' is the new host. Moving you over…');const code=m.code,c=MP.conn;MP.conn=null;MP.on=false;try{gmStop()}catch(x){}try{$('ge').style.display='none';paused=true;playing=false;$('pm').style.display='none';document.exitPointerLock()}catch(x){}mpScreen('hostwait','Moving to '+mpEsc(m.name||'the new host')+'\'s room '+code+'…');setTimeout(()=>{try{c&&c.close()}catch(x){}MP.rejoin={code,n:0};mpDoJoin(code)},2400)}
+// keep trying for a few seconds while the new host opens the room
+{const o=mpScreen;mpScreen=function(s,msg){if(s=='join'&&MP.rejoin&&MP.rejoin.n<6){const R=MP.rejoin;R.n++;o.call(this,'hostwait','Waiting for the new host… (try '+R.n+')');setTimeout(()=>mpDoJoin(R.code),1800);return}if(s=='wait'||s=='info')MP.rejoin=null;return o.apply(this,arguments)}}
+// ---------- the host lobby gets the two new rules too ----------
+{const o=mpScreen;mpScreen=function(s,msg){o.apply(this,arguments);try{if(s=='host'){const c=MPD.querySelector('.mpc');const ref=c&&Array.from(c.querySelectorAll('button')).find(b=>/^Superpower limits/.test(b.textContent));const mk=(f,t)=>{const b=document.createElement('button');b.className='ffb';const pf=()=>b.textContent=t();pf();b.onclick=ev=>{ev.stopPropagation();f();pf();x9RulesOut()};return b};
+  setTimeout(()=>{try{const r2=Array.from(c.querySelectorAll('button')).find(b=>/^Superpower limits/.test(b.textContent))||ref;const a=mk(()=>{MP.spawnHost=!MP.spawnHost},()=>'Who can spawn: '+(MP.spawnHost?'Host only':'Everyone'));const b=mk(()=>{MP.dbg=MP.dbg===false},()=>'Debug features for players: '+(MP.dbg===false?'Off':'Allowed'));if(r2){r2.after(a);a.after(b)}else c.append(a,b)}catch(x){}},10)}}catch(x){}}}
+// ---------- guns point where the shot goes: NPCs, bots and other players ----------
+const _x9g=V(),_x9t=V(),_x9q=new T.Quaternion(),_x9c=V(),_x9s=[V(),V(),V(),V()];
+function x9AimDir(e,out){if(e.net&&e.pid!=null&&e.pid>=0){const s=e.sb&&e.sb.length?mpSamp(e,performance.now()-(e.net==2?85:110)):null;if(!s)return null;if((s.f|0)&(F_SP|F_RL))return null;const pt=s.b||0;return out.set(Math.sin(e.yaw)*Math.cos(pt),Math.sin(pt),Math.cos(e.yaw)*Math.cos(pt))}
+ if(e.net){const s=e.sb&&e.sb.length?mpSamp(e,performance.now()-110):null;if(!s)return null;const pt=s.b||0;return out.set(Math.sin(s.a)*Math.cos(pt),Math.sin(pt),Math.cos(s.a)*Math.cos(pt))}
+ if(!e.tp)return null;out.subVectors(e.tp,e.q[9]);if(out.lengthSq()<.25)return null;return out.normalize()}
+function x9AimOK(e){if(!e.gn||!e.gun||e.drop||e.hp<=0||e.dead||e.ko||e.cutd||e.tpPh||e.wp=='bow')return 0;if(e.rlT>0||e.down>0||e.st>0&&!e.net)return 0;if(e.nm&&e.nm.mode&&e.nm.mode!='bal')return 0;const a=e.net&&e.pid>=0?Math.max(e.ai||0,.97):(e.ai||0);return Math.max(0,Math.min(1,(a-.4)/.2))}
+{const o=draw;draw=function(e){let w=0,sv=null;try{w=x9AimOK(e);if(w>0&&e.q&&x9AimDir(e,_x9t)){_x9g.subVectors(e.q[8],e.q[9]);if(_x9g.lengthSq()>1e-6){_x9g.normalize();const ang=Math.acos(Math.max(-1,Math.min(1,_x9g.dot(_x9t))));if(ang>.01&&ang<1.1){_x9q.setFromUnitVectors(_x9g,_x9t);if(w<1)_x9q.slerp(new T.Quaternion(),1-w);
+   _x9c.addVectors(e.q[4],e.q[5]).multiplyScalar(.5);sv=[6,7,8,9].map((i,k)=>_x9s[k].copy(e.q[i]));for(const i of[6,7,8,9]){const v=e.q[i];v.sub(_x9c).applyQuaternion(_x9q).add(_x9c)}}}}}catch(x){sv=null}
+  try{const r=o.apply(this,arguments);
+   // last few degrees: turn the gun itself about the grip so the barrel lines up exactly
+   if(w>0&&e.gun&&e.gun.visible!==false){const t=x9AimDir(e,_x9t);if(t){if(!e.net&&e.tp){t.subVectors(e.tp,e.gun.position);if(t.lengthSq()>.25)t.normalize();else t.set(0,0,0)}if(t.lengthSq()>.5){_x9g.set(0,0,1).applyQuaternion(e.gun.quaternion);const a=Math.acos(Math.max(-1,Math.min(1,_x9g.dot(t))));if(a>.002&&a<.35){_x9q.setFromUnitVectors(_x9g,t);if(w<1)_x9q.slerp(new T.Quaternion(),1-w);e.gun.quaternion.premultiply(_x9q)}}}}
+   return r}finally{if(sv){[6,7,8,9].forEach((i,k)=>e.q[i].copy(sv[k]))}}}}
+// the host sends where NPCs are really aiming (not only which way their body faces)
+function x9NetYaw(e){if(e.tp&&(e.ai>.5||e.ah>0)&&e.gn){const dx=e.tp.x-e.root.x,dz=e.tp.z-e.root.z;if(dx*dx+dz*dz>.25)return Math.atan2(dx,dz)}return e.yaw}
+// ---------- the same cuts on every screen: the host decides, everyone else replays them ----------
+let X9CUT=0;
+{const o=x86Cut;x86Cut=function(e,far,O,N,dir){if(MP.on&&MP.cli&&e&&e.net&&!X9CUT)return false;const r=o.apply(this,arguments);try{if(r&&MP.on&&MP.host&&e&&e.team!=null&&!X9CUT){mpEv({k:'cx',id:mpNid(e),f:Array.from(far),o:[mpR2(O.x-e.root.x),mpR2(O.y),mpR2(O.z-e.root.z)],n:[mpR2(N.x),mpR2(N.y),mpR2(N.z)],d:dir?[mpR2(dir.x),mpR2(dir.y),mpR2(dir.z)]:[0,0,0]})}}catch(x){}return r}}
+// blood where the host saw a hit, so everyone sees the same wounds
+{const o=hurt;hurt=function(e,si,t,dir,dmg){const r=o.apply(this,arguments);try{if(MP.on&&MP.host&&e&&e.q&&!e.spdr&&dir&&Q9.hv<12){Q9.hv++;mpEv({k:'hv',id:e.nid===undefined?mpNid(e):e.nid,si,t:mpR2(t||.5),d:[mpR2(dir.x),mpR2(dir.y),mpR2(dir.z)]})}}catch(x){}return r}}
+{const o=mpEvPlay;mpEvPlay=function(ev){if(ev&&ev.k=='cx'){const e=MP.pu.get(ev.id);if(e){X9CUT=1;try{x86Cut(e,ev.f,V(e.root.x+ev.o[0],ev.o[1],e.root.z+ev.o[2]),V(ev.n[0],ev.n[1],ev.n[2]),V(ev.d[0],ev.d[1],ev.d[2]))}catch(x){}finally{X9CUT=0}}return}
+  if(ev&&ev.k=='hv'){const e=MP.pu.get(ev.id);if(e&&e.q&&SEG[ev.si]){const S=SEG[ev.si],pi=ev.t>.5?S[1]:S[0],d=V(ev.d[0],ev.d[1],ev.d[2]);try{emit(e.q[pi],d,opt.bl>1?18:6,[.5,0,0],opt.bl>1?4:3);if(opt.bl>1)splat(e.q[pi],d,2,0)}catch(x){}}return}
+  return o.apply(this,arguments)}}
+{const o=iFrame;iFrame=function(r){Q9.hv=0;return o.apply(this,arguments)}}
+// ---------- the Giant Spider in multiplayer: the host runs him, everyone sees him ----------
+const SPM=['idle','chase','freeze','rear','bite','climb','flee','dead'];
+function spdNet(){const L=[];for(const s of SPD.l){if(s.net)continue;s.nid=s.nid||mpNN();L.push([s.nid,mpR2(s.p.x),mpR2(s.p.y),mpR2(s.p.z),Math.round(s.q.x*1e3)/1e3,Math.round(s.q.y*1e3)/1e3,Math.round(s.q.z*1e3)/1e3,Math.round(s.q.w*1e3)/1e3,Math.max(0,SPM.indexOf(s.mode)),s.dead?1:0,s.air?1:0,mpR2(s.pit||0)])}return L}
+function spdNetApply(L){const seen=new Set();for(const r of L){const id=r[0];seen.add(id);let s=SPD.l.find(z=>z.net&&z.nid===id);if(!s){s=spdSpawn(r[1],r[3],r[2]);s.net=1;s.nid=id;s.beh='enemy'}
+  s.tx=r[1];s.ty=r[2];s.tz=r[3];s.tq=(s.tq||new T.Quaternion()).set(r[4],r[5],r[6],r[7]);s.nmode=SPM[r[8]]||'idle';s.nair=!!r[10];s.npit=r[11]||0;if(r[9]&&!s.dead){spdDie(s,V(0,0,-1),30)}}
+ for(const s of SPD.l.slice())if(s.net&&!seen.has(s.nid))spdRemove(s)}
+function spdNetTick(s,dt){if(s.tx==null)return;const ox=s.p.x,oy=s.p.y,oz=s.p.z,k=Math.min(1,dt*14);const far=Math.hypot(s.tx-s.p.x,s.tz-s.p.z)>6;if(far){s.p.set(s.tx,s.ty,s.tz)}else{s.p.x+=(s.tx-s.p.x)*k;s.p.y+=(s.ty-s.p.y)*k;s.p.z+=(s.tz-s.p.z)*k}
+ if(s.tq)s.q.slerp(s.tq,Math.min(1,dt*14));s.v.set((s.p.x-ox)/Math.max(dt,1e-3),(s.p.y-oy)/Math.max(dt,1e-3),(s.p.z-oz)/Math.max(dt,1e-3));const md=s.nmode;if(md!==s.mode){s.mode=md;s.st=0}s.st+=dt;s.air=s.nair?1:0;s.pit+=(s.npit-s.pit)*Math.min(1,dt*10);
+ const sp=Math.hypot(s.v.x,s.v.z);s.bob=Math.sin(s.tw*28)*.008*Math.min(1,sp/3);if(s.mode=='bite'&&Math.random()<dt*1.3)s.biteA=1;s.biteA=Math.max(0,(s.biteA||0)-dt*5);_spE.set(0,0,1).applyQuaternion(s.q);s.yaw=Math.atan2(_spE.x,_spE.z)}
+const _spE=V();
+{const o=spdTick;spdTick=function(dt){if(!MP.on||!MP.cli)return o.apply(this,arguments);for(const s of SPD.l.slice()){if(!s.g.parent){spdRemove(s);continue}try{if(s.dead){spdRag(s,dt);spdPose(s,dt);continue}spdNetTick(s,dt);spdLegs(s,dt);spdPose(s,dt)}catch(x){if(!SPD.er){SPD.er=1;console.warn('spider',x)}}}}}
+// a client's shot at the spider goes to the host; the client still sees the blood at once
+{const o=spdHurt;spdHurt=function(s,dir,dmg,p){if(MP.on&&MP.cli&&s.net){if(s.dead)return;mpSend(MP.conn,{t:'x85',k:'spdh',id:s.nid,g:mpR1(dmg),d:[mpR2(dir.x),mpR2(dir.y),mpR2(dir.z)]});const pt=p||V(s.p.x,s.p.y+.35,s.p.z);BLC='spd';try{emit(pt,V(-dir.x,.4-dir.y,-dir.z),12,[.7,0,0],3.5,1,.7);if(HQ)hqBlood(pt,dir,20,3.5)}catch(x){}BLC=null;return}return o.apply(this,arguments)}}
+{const o=boom;boom=function(p,pw,src){if(MP.on&&MP.cli){const keep=SPD.l.slice();SPD.l=SPD.l.filter(z=>!z.net);try{return o.apply(this,arguments)}finally{SPD.l=keep}}return o.apply(this,arguments)}}
+// ---------- arrows: a quick tap still looses one, third person aims at the crosshair, and everyone sees them ----------
+const X9A={L:[]};
+{const o=loose;loose=function(d){const n0=arw.length;const r=o.apply(this,arguments);try{const a=arw[arw.length-1];if(a&&arw.length>n0){if(TPV.on&&TPV.ap&&performance.now()-TPV.apT<600){const sp=a.v.length(),nd=V().subVectors(TPV.ap,a.g.position);if(nd.lengthSq()>1){a.v.copy(nd.normalize()).multiplyScalar(sp);a.g.quaternion.setFromUnitVectors(ZZ,nd)}}
+   if(MP.on){const p=a.g.position;x85Out({k:'ax',p:[mpR2(p.x),mpR2(p.y),mpR2(p.z)],v:[mpR2(a.v.x),mpR2(a.v.y),mpR2(a.v.z)],s:MP.slot})}}}catch(x){}return r}}
+function x9ArrowSpawn(m){try{const g=new T.Group();const sh=new T.Mesh(new T.BoxGeometry(.017,.017,.7),mat(0xd9bf86,.7));g.add(sh);const fl=new T.Mesh(new T.BoxGeometry(.05,.009,.13),mat(0xe0e2e4,.6));fl.position.z=-.3;g.add(fl);g.position.set(m.p[0],m.p[1],m.p[2]);const v=V(m.v[0],m.v[1],m.v[2]);g.quaternion.setFromUnitVectors(ZZ,v.clone().normalize());sc.add(g);X9A.L.push({g,v,t:0,s:0});if(X9A.L.length>30){sc.remove(X9A.L.shift().g)}const d=g.position.distanceTo(P.pos);if(d<40)sfx(700,.1,.25/(1+d*.1),0)}catch(x){}}
+{const o=iFrame;iFrame=function(r){const q=o.apply(this,arguments);try{const dt=Math.min(.05,r||.016)*(TS||1);for(let i=X9A.L.length-1;i>=0;i--){const a=X9A.L[i];a.t+=dt;if(!a.s){const p=a.g.position;p.addScaledVector(a.v,dt);a.v.y-=9.81*dt;a.g.quaternion.setFromUnitVectors(ZZ,a.v.clone().normalize());if(p.y<=floorH(p.x,p.z,p.y+.3)||solidAt(p))a.s=1;else{for(const e of E){if(e.hp>0&&e.com&&e.com.distanceTo(p)<.45){a.s=1;break}}}}if(a.t>12){sc.remove(a.g);X9A.L.splice(i,1)}}}catch(x){}return q}}
+// ---------- reload always answers R / the reload button ----------
+{const o=startReload;startReload=function(){const w=WP[cur],s=ws[cur];const r=o.apply(this,arguments);try{if(!(rlT>0)&&w&&!w.gren&&!w.bow&&!opt.nr&&s&&s.a<w.mag&&s.r>0&&swT>0){Q9.rlq=performance.now()+1200}}catch(x){}return r}}
+{const o=iFrame;iFrame=function(r){const q=o.apply(this,arguments);try{if(Q9.rlq){if(performance.now()>Q9.rlq)Q9.rlq=0;else if(swT<=0&&!(rlT>0)){Q9.rlq=0;startReload()}}
+  // a lost key release (window switch, chat, touch cancel) never leaves R stuck
+  if(ML.rT&&ML.rT>0&&performance.now()-ML.rT>2500){ML.rT=0;clearTimeout(ML.rTm)}}catch(x){}return q}}
+addEventListener('blur',()=>{try{if(ML.rT){ML.rT=0;clearTimeout(ML.rTm)}}catch(x){}});
+document.addEventListener('visibilitychange',()=>{try{if(document.hidden&&ML.rT){ML.rT=0;clearTimeout(ML.rTm)}}catch(x){}});
 
 hmLoad();wlLoad();
 
