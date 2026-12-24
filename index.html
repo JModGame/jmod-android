@@ -7714,7 +7714,7 @@ for(const ev of['pointerdown','keydown','touchstart'])addEventListener(ev,()=>{f
 
 
 // ===== Controller (gamepad) layer + handheld performance =====
-var BUILD_ANDROID=true;var BUILD_NUM=88;   // pgj flips this to true for the Android build
+var BUILD_ANDROID=true;var BUILD_NUM=89;   // pgj flips this to true for the Android build
 var PADF=0,PADR=0,PADT=0,PADS=0;   // analog move inputs read by the main loop / vehicle code
 const PADAND=/Android/i.test(navigator.userAgent)||/[?&]perf=1/.test(location.search);
 if(opt.pls===undefined)opt.pls=1;if(opt.pas===undefined)opt.pas=true;if(opt.prm===undefined)opt.prm=true;
@@ -11003,18 +11003,18 @@ function mpLeave(msg){const was=MP.on;mpFfRestore();clearTimeout(MP.joinTo);try{
  mpScreen('info',msg||'You left the game.')}
 // ---------- MP level select ----------
 const MPSAVE={};
-function mpPatchModes(on){for(const id of['dm','ctf']){const m=MODES.find(x=>x.id==id),r=m.set.find(s=>s[0]=='bots');if(on){if(!MPSAVE[id]){MPSAVE[id]={o:r[2],v:CFGV[id].bots}}r[2]=[0,1,2,3,4,5,6,7,8].map(n=>[''+n,n]);if(CFGV[id].bots>8||CFGV[id].bots==null||MPSAVE[id].v===CFGV[id].bots)CFGV[id].bots=3}else if(MPSAVE[id]){r[2]=MPSAVE[id].o;CFGV[id].bots=MPSAVE[id].v;delete MPSAVE[id]}}}
+function mpPatchModes(on){for(const id of['dm','ctf','mm']){const m=MODES.find(x=>x.id==id),r=m.set.find(s=>s[0]=='bots');if(on){if(!MPSAVE[id]){MPSAVE[id]={o:r[2],v:CFGV[id].bots}}r[2]=[0,1,2,3,4,5,6,7,8].map(n=>[''+n,n]);if(CFGV[id].bots>8||CFGV[id].bots==null||MPSAVE[id].v===CFGV[id].bots)CFGV[id].bots=3}else if(MPSAVE[id]){r[2]=MPSAVE[id].o;CFGV[id].bots=MPSAVE[id].v;delete MPSAVE[id]}}}
 {const lr0=lsRender;lsRender=function(){if(!MP.lsOn)return lr0.apply(this,arguments);
- if(!['dm','ctf','wv','sd'].includes(LSS.mode))LSS.mode='dm';LSS.tab='Sandbox';if(OWL.includes(LSS.lv))LSS.lv=0;lr0.apply(this,arguments);
- const tb=LSD.querySelector('.lstabs');if(tb)tb.remove();LSD.querySelectorAll('.mb').forEach(b=>{if(!/^(Death Match|Capture the Flag|Wave Survival|Superduel)/.test(b.textContent))b.remove()});
+ if(!['dm','ctf','wv','sd','mm'].includes(LSS.mode))LSS.mode='dm';LSS.tab='Sandbox';if(OWL.includes(LSS.lv))LSS.lv=0;lr0.apply(this,arguments);
+ const tb=LSD.querySelector('.lstabs');if(tb)tb.remove();LSD.querySelectorAll('.mb').forEach(b=>{if(!/^(Death Match|Marked Man|Capture the Flag|Wave Survival|Superduel)/.test(b.textContent))b.remove()});
  const h=LSD.querySelector('h2');if(h)h.textContent='MULTIPLAYER · ROOM '+MP.code;const sb=LSD.querySelector('.sub');if(sb)sb.textContent='Players in the room: '+mpHumans().length+'. Bots fill in on top of the people. Wave Survival is co-op: everybody is on one team.';
  const bk=document.createElement('button');bk.className='ch';bk.textContent='← Back to lobby';bk.style.cssText='align-self:flex-start;margin-bottom:8px;padding:5px 12px';bk.onclick=()=>{MP.lsOn=false;mpPatchModes(false);hideLS();mpScreen('host')};const L=LSD.querySelector('.lsL');if(L)L.prepend(bk);
  const go=LSD.querySelector('.go');if(go){go.textContent='START MATCH — '+LVN[LSS.lv].toUpperCase();go.onclick=mpHostStart}}}
 {const gl0=gmLaunch;gmLaunch=function(){if(MP.lsOn&&MP.host&&!MP.launching)return mpHostStart();return gl0.apply(this,arguments)}}
 {const ts0=showTeamSel;showTeamSel=function(){if(MP.on){TSD.style.display='none';P.team=MP.team;gmBegin();return}return ts0.apply(this,arguments)}}
 // ---------- host: start match ----------
-function mpHostStart(){let mode=LSS.mode;if(!['dm','ctf','wv','sd'].includes(mode))return;if(!MP.peer)return;let sdm=0;if(mode=='sd'){if(mpHumans().length!=2){mpSdWarn();return}sdm=1;mode='dm'}
- const cfg=sdm?Object.assign({},CFGV.sd,{teams:0,bots:0,sd:1}):Object.assign({},CFGV[mode]);MP.mode=mode;MP.lv=LSS.lv;MP.cfg=cfg;MP.nb=mode=='wv'?0:(cfg.bots==null?3:cfg.bots);MP.started=true;
+function mpHostStart(){let mode=LSS.mode;if(!['dm','ctf','wv','sd','mm'].includes(mode))return;if(!MP.peer)return;let sdm=0,mmm=0;if(mode=='mm'){mmm=1;mode='dm'}if(mode=='sd'){if(mpHumans().length!=2){mpSdWarn();return}sdm=1;mode='dm'}
+ const cfg=sdm?Object.assign({},CFGV.sd,{teams:0,bots:0,sd:1}):mmm?Object.assign({},CFGV.mm,{teams:0,mm:1}):Object.assign({},CFGV[mode]);MP.mode=mode;MP.lv=LSS.lv;MP.cfg=cfg;MP.nb=mode=='wv'?0:(cfg.bots==null?3:cfg.bots);MP.started=true;
  const ffa=mode=='dm'&&cfg.teams!=1;MP.team=mode=='wv'?0:ffa?-1:x85Pick(0);
  for(const p of MP.pl)if(p){p.team=mode=='wv'?0:ffa?200+p.slot:x85Pick(p.slot);p.ent=null;p.dead=false;p.score=0;p.kills=0;p.deaths=0}
  const names=mpHumans().map(p=>p.name);
@@ -11119,7 +11119,7 @@ function mpBackToLobby(){mpFfRestore();MP.started=false;MP.on=false;MP.pu.clear(
 function mpCliLobby(){mpFfRestore();MP.on=false;MP.pu.clear();try{gmStop();$('ge').style.display='none';paused=true;playing=false;$('pm').style.display='none';try{document.exitPointerLock()}catch(x){}}catch(x){}mpScreen('wait','Back in the lobby. Waiting for the host…')}
 function mpCliEnd(m){if(GM.over)return;GM.over=true;let title,sub=m.why||'';
  if(m.wv){title=m.win?'VICTORY — ALL 15 WAVES SURVIVED':'YOU FELL ON WAVE '+m.w;sub=m.win?'Nobody is left standing.':'Hold out longer next time.'}
- else{const t=m.w;if(t==-3)title='DRAW';else if(t==-1)title=mpPN(0).toUpperCase()+' WINS';else if(t==-2)title=(m.bot?'Bot '+m.bot:'A bot')+' wins';else{title=TCN[t]+' TEAM WINS';if(m.tm){title=(t===P.team?'VICTORY — ':'DEFEAT — ')+title}}}
+ else if(m.wn){title=(m.wn==mpPN(MP.slot)?'YOU WIN':mpEsc(m.wn).toUpperCase()+' WINS')}else{const t=m.w;if(t==-3)title='DRAW';else if(t==-1)title=mpPN(0).toUpperCase()+' WINS';else if(t==-2)title=(m.bot?'Bot '+m.bot:'A bot')+' wins';else{title=TCN[t]+' TEAM WINS';if(m.tm){title=(t===P.team?'VICTORY — ':'DEFEAT — ')+title}}}
  let rows='';if(m.rows&&m.rows.length)rows=m.rows.slice().sort((a,b)=>b[1]-a[1]).slice(0,8).map(r=>'<tr><td>'+mpEsc(r[0])+(r[0]==mpPN(MP.slot)?' (you)':'')+'</td><td>'+r[1]+'</td></tr>').join('');
  else if(m.mode!='wv')rows='<tr><td style="color:'+TCC[0]+'">'+TCR(0)+'</td><td>'+m.sc[0]+'</td></tr><tr><td style="color:'+TCC[1]+'">'+TCR(1)+'</td><td>'+m.sc[1]+'</td></tr>';
  const mine=m.pt&&m.pt[MP.slot];if(mine)rows+='<tr><td>Your kills</td><td>'+mine.k+'</td></tr><tr><td>Your deaths</td><td>'+mine.d+'</td></tr>';
@@ -12895,8 +12895,8 @@ function x7MmAward(k,e){const M=X7.mm;let who,kid=null;
  if(who){gmMsg(who+' took down the Marked Man',3.5);sfx(900,.3,.4,0)}return kid}
 function x7MmTick(dt){const M=X7.mm;if(!GM.on||!GM.mm){x7MmOff();return}
  x7MmTeams();
- if(!GM.over&&!paused&&M.id!=null&&x7MmAlive(M.id)){M.hold=M.hold||{};const h=M.hold[M.id]=(M.hold[M.id]||0)+dt;if(h>=30){M.hold[M.id]-=30;if(M.id===-1)GM.sc[0]++;else{const b=GM.bots.find(q=>q.gmi===M.id);if(b)b.score=(b.score||0)+1}gmMsg(x7MmName(M.id)+(M.id===-1?' earned':' earns')+' a point for 30 seconds as the Marked Man  +1',3.5);sfx(900,.3,.4,0)}}
- const me=M.id===-1?null:GM.bots.find(e=>e.gmi===M.id);
+ if(!GM.over&&!paused&&M.id!=null&&x7MmAlive(M.id)){M.hold=M.hold||{};const h=M.hold[M.id]=(M.hold[M.id]||0)+dt;if(h>=30){M.hold[M.id]-=30;if(M.id===-1)GM.sc[0]++;else{const b=mmEnt(M.id);if(b)b.score=(b.score||0)+1}gmMsg(x7MmName(M.id)+(M.id===-1?' earned':' earns')+' a point for 30 seconds as the Marked Man  +1',3.5);sfx(900,.3,.4,0)}}
+ const me=mmEnt(M.id);
  const sp=x7MmSpr();
  if(me&&me.hp>0&&me.g.parent){const d=Math.hypot(me.root.x-cam.position.x,me.root.z-cam.position.z);const s=Math.min(5,Math.max(1.1,d*.07));sp.scale.set(s,s,1);sp.position.set(me.root.x,(me.gy||0)+Math.max(2.35,me.com.y+1.2),me.root.z);sp.visible=!GM.over}else sp.visible=false;
  if(!M.hud){const h=document.createElement('div');h.id='x7mm';h.style.cssText='position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:10px;padding:5px 14px 5px 8px;background:rgba(10,10,14,.62);border:1px solid rgba(255,70,60,.55);border-radius:22px;color:#fff;font:700 14px system-ui,sans-serif;letter-spacing:.3px;pointer-events:none;text-shadow:0 1px 2px #000';
@@ -18129,6 +18129,48 @@ function segD(p,a,b){_sw.subVectors(b,a);const L2=_sw.lengthSq()||1e-6;const t=M
   s.hp-=dmg;if(s.hp<=0){s.hitT=tm;BLC='spd';try{emit(c,UP,20,[.7,0,0],5,1,.7);if(HQ)hqBlood(c,UP,40,5)}catch(x){}BLC=null;spdDie(s,dir,dmg,1)}else{s.v.addScaledVector(dir,6*(1-d/R_));s.v.y+=3*(1-d/R_);s.air=1;s.agro=1}}}catch(x){console.warn('spider blast',x)}return r}}
 function spdTick(dt){for(const s of SPD.l.slice()){if(!s.g.parent){spdRemove(s);continue}try{if(s.dead){spdRag(s,dt);spdPose(s,dt);continue}spdAI(s,dt);spdMove(s,dt);spdLegs(s,dt);spdPose(s,dt)}catch(x){if(!SPD.er){SPD.er=1;console.warn('spider',x)}}}}
 {const o=iFrame;iFrame=function(r){const q=o.apply(this,arguments);try{const dt=Math.min(.05,WDT||0);if(dt>0)spdTick(dt)}catch(x){}return q}}
+
+// =====================================================================================
+// Build 89: Marked Man in multiplayer, smaller touch move stick
+// =====================================================================================
+// ids for the Marked Man: -1 is you, bots use their number, the host gives each remote
+// player 1000 + his slot, and a client names everybody else 3000 + his network id
+const MPMM={last:undefined,t:0,nm:''};
+function mmMP(){return !!(MP.on&&GM.on&&GM.mm)}
+mmEnt=function(id){if(id==null||id===-1)return null;if(id>=3000){return MP.pu.get(id-3000)||null}if(id>=1000){const p=MP.pl[id-1000];return p&&p.ent||null}return GM.bots.find(q=>q.gmi===id)||null};
+{const o=x7MmIds;x7MmIds=function(){const a=o.apply(this,arguments);if(mmMP()&&MP.host)for(const p of MP.pl)if(p&&p.ent)a.push(1000+p.slot);return a}}
+{const o=x7MmAlive;x7MmAlive=function(id){if(MP.on&&MP.cli)return false;if(id>=1000){const p=MP.pl[id-1000];return!!(p&&p.ent&&p.ent.hp>0&&!p.dead)}return o.apply(this,arguments)}}
+{const o=x7MmName;x7MmName=function(id){if(id==null)return '…';if(id>=3000)return MPMM.nm||'Someone';if(id>=1000)return mpPN(id-1000);return o.apply(this,arguments)}}
+// the first Marked Man of a multiplayer match is picked at random; clients wait for the host
+{const o=x7MmNext;x7MmNext=function(first,forceId){if(MP.on&&MP.cli)return;if(first&&mmMP()&&MP.host){const ids=x7MmIds();const pick=ids[Math.random()*ids.length|0];o.call(this,true);if(pick!==-1){const M=X7.mm;M.done.clear();o.call(this,false,pick)}return}return o.apply(this,arguments)}}
+// remote players get a Marked Man number of their own, and their team follows the Marked Man rules
+{const o=mpMkProxy;mpMkProxy=function(p){const e=o.apply(this,arguments);try{if(GM.mm){e.gmi=1000+p.slot;x7MmTeams()}}catch(x){}return e}}
+{const o=x7MmTeams;x7MmTeams=function(){o.apply(this,arguments);if(!mmMP())return;const M=X7.mm,ev=GM.cfg&&GM.cfg.killable==1;
+ if(MP.host){for(const p of MP.pl)if(p&&p.ent)p.ent.team=(M.id===1000+p.slot)?201:(ev?400+p.slot:200)}}}
+// kills are not points in Marked Man: keep the remote players' scores as they were
+{const o=gmDie;gmDie=function(e){if(!(mmMP()&&MP.host))return o.apply(this,arguments);const sv=MP.pl.map(p=>p&&p.ent?p.ent.score:null);try{return o.apply(this,arguments)}finally{MP.pl.forEach((p,i)=>{if(p&&p.ent&&sv[i]!=null)p.ent.score=sv[i]})}}}
+{const o=gmPlayerDie;gmPlayerDie=function(){if(!(mmMP()&&MP.host))return o.apply(this,arguments);const sv=MP.pl.map(p=>p&&p.ent?p.ent.score:null);try{return o.apply(this,arguments)}finally{MP.pl.forEach((p,i)=>{if(p&&p.ent&&sv[i]!=null)p.ent.score=sv[i]})}}}
+// players on the same side cannot hurt each other unless the host set Killable to Everyone
+{const o=mpOnHit;mpOnHit=function(p,m){try{if(mmMP()&&p&&p.ent){let tg=null;if(m.id===MP.hostNid)tg=P.team;else{const e=E.find(q=>q.nid===m.id);if(e)tg=e.team}if(tg!=null&&tg===p.ent.team)return}}catch(x){}return o.apply(this,arguments)}}
+// the host tells everybody who the Marked Man is: whenever it changes and once a second
+function mmNid(id){if(id===-1)return MP.hostNid;const e=mmEnt(id);return e?mpNid(e):null}
+function mmHostSync(dt,force){const M=X7.mm;MPMM.t-=dt;if(!force&&M.id===MPMM.last&&MPMM.t>0)return;MPMM.t=1;MPMM.last=M.id;const n=M.id==null?null:mmNid(M.id);mpBcast({t:'x85',k:'mm',n,nm:M.id==null?'':x7MmName(M.id)==='You'?mpPN(0):x7MmName(M.id)})}
+{const o=x85CliMsg;x85CliMsg=function(m){if(m.k=='mm'){if(!GM.on||!GM.mm)return;const M=X7.mm,old=M.id;let id=null;if(m.n!=null){if(m.n===MP.myNid)id=-1;else id=3000+m.n}MPMM.nm=m.nm||'';M.id=id;
+  if(id!==old&&id!=null){if(id===-1){gmMsg('You are the MARKED MAN — survive!',4);sfx(220,.25,.4,0)}else gmMsg(MPMM.nm+' is the MARKED MAN — take him out!',4)}try{x7MmTeams()}catch(x){}return}return o.apply(this,arguments)}}
+// the host's own end check for multiplayer Marked Man: remote players can win too
+function mmScores(){const L=[{n:mpPN(0),s:GM.sc[0]|0,k:'h'}];for(const p of MP.pl)if(p&&p.ent)L.push({n:p.name||mpPN(p.slot),s:p.ent.score|0,k:'p'});for(const e of GM.bots)L.push({n:'Bot '+(e.gmi+1),s:e.score|0,k:'b',e});return L}
+let MMWN=null;
+function mmEnd(why){const L=mmScores().sort((a,b)=>b.s-a.s);const w=L[0];if(L[1]&&L[1].s===w.s){gmWin(-3,why);return}if(w.k=='h'){gmWin(-1,why);return}if(w.k=='b'){gmWin(-2,why,w.e);return}MMWN=w.n;try{gmWin(-2,why,null)}finally{MMWN=null}}
+{const o=gmTick;gmTick=function(dt){if(mmMP()&&MP.host&&!GM.over&&!paused&&dt>0){try{mmHostSync(dt);const pl=GM.cfg.pts,tl=GM.cfg.time;
+  if(pl>0&&mmScores().some(r=>r.s>=pl)){mmEnd('point limit');return}
+  if(tl>0&&GM.t+dt>=tl){mmEnd('time limit');return}}catch(x){console.warn('mm mp',x)}}return o.apply(this,arguments)}}
+{const o=mpBcast;mpBcast=function(m){if(MMWN&&m&&m.t=='end')m.wn=MMWN;return o.apply(this,arguments)}}
+{const o=gmWin;gmWin=function(t,why,bot){const r=o.apply(this,arguments);try{if(MMWN){const h=$('ge').querySelector('h1');if(h)h.textContent=MMWN.toUpperCase()+' WINS'}}catch(x){}return r}}
+// a client that joins sees who is marked within a second; send it right away when the match starts
+{const o=mpLocalLaunch;mpLocalLaunch=function(){const r=o.apply(this,arguments);try{if(GM.mm)setTimeout(()=>{try{mmHostSync(0,true)}catch(x){}},600)}catch(x){}return r}}
+// touch screen: the move stick only takes the bottom-left quarter, the look area gets the rest
+try{tcMoveZ.style.cssText='left:0;top:50%;width:50%;bottom:0';tcLookZ.style.cssText='left:0;top:12%;right:0;bottom:0';tcL.insertBefore(tcLookZ,tcMoveZ)}catch(x){console.warn('touch zones',x)}
+{const o=gmBegin;gmBegin=function(){const r=o.apply(this,arguments);try{if(MP.on&&MP.cli&&GM.mm){X7.mm.id=null;MPMM.nm=''}}catch(x){}return r}}
 
 hmLoad();wlLoad();
 
